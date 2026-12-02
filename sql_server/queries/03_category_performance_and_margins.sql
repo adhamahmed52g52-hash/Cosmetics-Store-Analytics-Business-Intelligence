@@ -5,12 +5,12 @@
 use cosmetics_store;
 go
 
--- 1) أداء الأقسام التجميلية الرئيسية لصافي مبيعات التجزئة (بعد خصم المرتجعات)
+-- 1) أداء الأقسام  الرئيسية لصافي مبيعات التجزئة 
 --------------------------------------------------------------------------------
 with CategoryMetrics as ( --> CTE بنجمع فيه أداء كل قسم تجميلي من أسطر المبيعات والمرتجع الموحدة
     select 
-        f.product_category as [Category], --> اسم القسم التجميلي
-        count(distinct f.doc_no) as [DistinctInvoicesCount], --> عدد الفواتير الفريدة التي اشترت من هذا القسم
+        f.product_category as [Category], --> اسم القسم 
+        count(distinct f.doc_no) as [DistinctInvoicesCount], --> عدد الفواتير الفريدة   من هذا القسم
         sum(f.qty_signed) as [NetUnitsSold], --> صافي عدد القطع المباعة بعد خصم المرتجع
         sum(f.revenue_signed) as [NetRevenue], --> صافي إيراد القسم بعد خصم المرتجع
         sum(f.profit_signed) as [NetProfit] --> صافي أرباح القسم بعد خصم المرتجع
@@ -18,7 +18,7 @@ with CategoryMetrics as ( --> CTE بنجمع فيه أداء كل قسم تجم�
     where f.is_retail_sale = 1 --> مبيعات التجزئة فقط
     group by f.product_category
 ),
-TotalRetail as ( --> CTE إجمالي مبيعات المتجر الصافية لحساب الحصص النسبية
+TotalRetail as ( --> CTE إجمالي مبيعات المتجر الصافية لحساب  
     select sum(revenue_signed) as [TotalRetailRevenue]
     from dbo.vw_FactSalesLines
     where is_retail_sale = 1

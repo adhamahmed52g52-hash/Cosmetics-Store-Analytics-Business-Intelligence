@@ -1,0 +1,3135 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Glossy For Her — Store Analytics &amp; Business Intelligence | DEPI Team 5</title>
+
+
+
+<style>
+    :root {
+      --bg-canvas: #070B14;
+      --bg-elevated: #0D1424;
+      --surface: rgba(15, 23, 42, 0.86);
+      --surface-solid: #111A2E;
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.34);
+
+      --accent-emerald: #10B981;
+      --accent-cyan: #38BDF8;
+      --accent-rose: #F43F5E;
+      --accent-amber: #F59E0B;
+      --accent-violet: #8B5CF6;
+
+      --text-main: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+
+      --font-display: 'Sora', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-arabic: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      --font-mono: 'Cascadia Code', 'Consolas', monospace;
+
+.profile-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.profile-link:hover {
+  color: #38bdf8;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.person-card a:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Ambient subtle backdrop */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.08) 0%, transparent 42%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    /* Stage Scaling */
+    #viewport {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    #stage {
+      width: 1600px;
+      height: 900px;
+      position: relative;
+      transform-origin: center center;
+      overflow: hidden;
+      border-radius: 16px;
+      background: rgba(10, 15, 29, 0.72);
+      border: 1px solid var(--border);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Slides */
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 52px 64px 72px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(14px);
+      transition: opacity 0.36s ease, transform 0.36s ease, visibility 0.36s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Slide Header */
+    .slide-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .section-tag {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .slide-subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 440px;
+      text-align: right;
+      line-height: 1.4;
+    }
+
+    /* Cards & Layout Utilities */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: 20px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+    .split-60-40 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 24px; }
+    .split-40-60 { display: grid; grid-template-columns: 1fr 1.45fr; gap: 24px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-emerald { border-top: 3px solid var(--accent-emerald); }
+    .card-cyan { border-top: 3px solid var(--accent-cyan); }
+    .card-rose { border-top: 3px solid var(--accent-rose); }
+    .card-amber { border-top: 3px solid var(--accent-amber); }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text-main);
+    }
+
+    .kpi-note {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    .c-emerald { color: var(--accent-emerald); }
+    .c-cyan { color: var(--accent-cyan); }
+    .c-rose { color: var(--accent-rose); }
+    .c-amber { color: var(--accent-amber); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .badge-emerald { background: rgba(16, 185, 129, 0.14); color: var(--accent-emerald); border-color: rgba(16, 185, 129, 0.28); }
+    .badge-rose { background: rgba(244, 63, 94, 0.14); color: var(--accent-rose); border-color: rgba(244, 63, 94, 0.28); }
+    .badge-amber { background: rgba(245, 158, 11, 0.14); color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.28); }
+
+    /* Lists & Tables */
+    .clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .clean-list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 15px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+
+    .clean-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+    }
+
+    .clean-list.rose li::before { background: var(--accent-rose); }
+    .clean-list.emerald li::before { background: var(--accent-emerald); }
+    .clean-list.amber li::before { background: var(--accent-amber); }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    table.data-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    table.data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    table.data-table tr:last-child td { border-bottom: none; }
+    table.data-table .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text-main); }
+
+    /* Source Footer inside slide */
+    .source-line {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Interactive Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--surface-solid);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover { border-color: var(--accent-cyan); color: var(--text-main); }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent-cyan);
+      color: var(--text-main);
+    }
+
+    .tab-panel { display: none; flex: 1; min-height: 0; }
+    .tab-panel.active { display: flex; flex-direction: column; gap: 16px; }
+
+    /* Media & Lightbox */
+    .shot-frame {
+      background: #060911;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: zoom-in;
+    }
+
+    .shot-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .zoom-hint {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    /* Cover Slide */
+    .cover-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cover-logos {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo-pill {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 10px 18px;
+      border-radius: 12px;
+    }
+
+    .logo-pill img { height: 42px; width: auto; object-fit: contain; }
+
+    .cover-hero {
+      max-width: 1120px;
+    }
+
+    .cover-kicker {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-emerald);
+      margin-bottom: 16px;
+    }
+
+    .cover-title {
+      font-family: var(--font-display);
+      font-size: 68px;
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+
+    .cover-desc {
+      font-size: 22px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 880px;
+    }
+
+    .cover-meta {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* People Cards */
+    .person-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent-cyan);
+      background: #1E293B;
+    }
+
+    .person-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .person-role {
+      font-size: 13px;
+      color: var(--accent-emerald);
+      font-weight: 600;
+    }
+
+    /* Bottom Navigation Bar */
+    #nav-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .nav-btn.active-toggle { background: rgba(56, 189, 248, 0.2); color: var(--accent-cyan); border-color: rgba(56, 189, 248, 0.4); }
+
+    #slide-counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      padding: 0 8px;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    #progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(148, 163, 184, 0.15);
+      z-index: 50;
+    }
+
+    #progress-fill {
+      height: 100%;
+      width: 5%;
+      background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan));
+      transition: width 0.3s ease;
+    }
+
+    /* Modals: Overview, Speaker Notes, Lightbox */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 7, 15, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 36px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    #overview-grid {
+      max-width: 1280px;
+      width: 100%;
+      max-height: 84vh;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      padding: 8px;
+    }
+
+    .ov-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-main);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .ov-card:hover { border-color: var(--accent-cyan); transform: translateY(-2px); }
+    .ov-card.current { border-color: var(--accent-emerald); background: rgba(16, 185, 129, 0.12); }
+    .ov-num { font-size: 12px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 4px; }
+    .ov-title { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+    #notes-drawer {
+      position: fixed;
+      right: 20px;
+      bottom: 68px;
+      width: 440px;
+      max-height: 360px;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.6);
+    }
+
+    #notes-drawer.open { display: flex; }
+    #notes-body { font-size: 14px; line-height: 1.55; color: var(--text-secondary); overflow-y: auto; }
+
+    #lightbox-img {
+      max-width: 92vw;
+      max-height: 88vh;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-close {
+      position: fixed;
+      top: 20px;
+      right: 28px;
+      background: var(--surface-solid);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Code block */
+    .code-box {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      background: #060911;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #E2E8F0;
+      overflow-x: auto;
+    }
+
+    /* SVG chart helpers */
+    .chart-box {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    svg.viz { width: 100%; height: 100%; overflow: visible; }
+
+    /* Focus visibility */
+    button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide { transition: none; transform: none; }
+      #progress-fill { transition: none; }
+    }
+  </style>
+<style>
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/inter-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./fonts/inter-500.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./fonts/inter-600.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./fonts/inter-700.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./fonts/sora-500.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./fonts/sora-600.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./fonts/sora-700.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(./fonts/sora-800.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Core Palette — Deep Navy + Cyan (Primary) + Emerald (Brand Accent) */
+  --bg-canvas: #070B14;
+  --bg-elevated: #0D1424;
+  --bg-stage: rgba(10, 15, 29, 0.80);
+  --bg-frame: #060911;
+  --surface: rgba(15, 23, 42, 0.88);
+  --surface-solid: #111A2E;
+  --surface-nav: rgba(15, 23, 42, 0.92);
+  --surface-drawer: rgba(15, 23, 42, 0.97);
+  --modal-backdrop: rgba(4, 7, 15, 0.92);
+
+  --border: rgba(148, 163, 184, 0.20);
+  --border-strong: rgba(148, 163, 184, 0.38);
+  --border-grid: rgba(148, 163, 184, 0.12);
+  --border-axis: rgba(148, 163, 184, 0.32);
+
+  /* Brand & Semantic Status Colors */
+  --accent-cyan: #38BDF8;
+  --accent-emerald: #10B981;
+  --accent-rose: #F43F5E;
+  --accent-rose-deep: #E11D48;
+  --accent-amber: #F59E0B;
+  --accent-amber-deep: #D97706;
+  --accent-neutral: #64748B;
+
+  /* Text Hierarchy (WCAG AA+ on dark navy) */
+  --text-main: #F8FAFC;
+  --text-secondary: #E2E8F0;
+  --text-muted: #94A3B8;
+  --text-on-accent: #070B14;
+  --chip-bg: rgba(56, 189, 248, 0.10);
+  --chip-border: rgba(56, 189, 248, 0.22);
+
+  /* Typography */
+  --font-display: 'Sora', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Code', 'Consolas', monospace;
+
+  /* Type Scale (Projector-ready on 1600x900 stage) */
+  --fs-cover: 66px;
+  --fs-title: 38px;
+  --fs-kpi: 42px;
+  --fs-kpi-md: 32px;
+  --fs-h3: 21px;
+  --fs-body: 18px;
+  --fs-note: 16px;
+  --fs-caption: 14px;
+
+  /* Spacing & Layout */
+  --slide-pad-top: 44px;
+  --slide-pad-x: 56px;
+  --slide-pad-bottom: 66px;
+  --grid-gap: 20px;
+  --card-pad-y: 20px;
+  --card-pad-x: 22px;
+
+  /* Radii & Shadows */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-stage: 0 32px 80px rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 8px 24px rgba(2, 6, 23, 0.32);
+  --shadow-elevated: 0 20px 48px rgba(0, 0, 0, 0.60);
+  --shadow-frame: 0 12px 32px rgba(2, 6, 23, 0.45);
+}
+
+/* Optional Light Theme (Press T) for bright/washed-out projector rooms */
+body.theme-light {
+  --bg-canvas: #EEF2F7;
+  --bg-elevated: #E2E8F0;
+  --bg-stage: #F8FAFC;
+  --bg-frame: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-solid: #F1F5F9;
+  --surface-nav: rgba(255, 255, 255, 0.94);
+  --surface-drawer: rgba(255, 255, 255, 0.98);
+  --modal-backdrop: rgba(15, 23, 42, 0.82);
+
+  --border: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.25);
+  --border-grid: rgba(15, 23, 42, 0.10);
+  --border-axis: rgba(15, 23, 42, 0.28);
+
+  --accent-cyan: #0284C7;
+  --accent-emerald: #059669;
+  --accent-rose: #E11D48;
+  --accent-rose-deep: #BE123C;
+  --accent-amber: #D97706;
+  --accent-amber-deep: #B45309;
+  --accent-neutral: #64748B;
+
+  --text-main: #0F172A;
+  --text-secondary: #1E293B;
+  --text-muted: #475569;
+  --text-on-accent: #FFFFFF;
+  --chip-bg: rgba(2, 132, 199, 0.09);
+  --chip-border: rgba(2, 132, 199, 0.22);
+
+  --shadow-stage: 0 24px 60px rgba(15, 23, 42, 0.14);
+  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-elevated: 0 18px 40px rgba(15, 23, 42, 0.18);
+  --shadow-frame: 0 8px 24px rgba(15, 23, 42, 0.10);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-canvas);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  padding: 1px 6px;
+  border-radius: 6px;
+  color: var(--text-main);
+}
+
+/* Ambient subtle backdrop */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.08) 0%, transparent 42%),
+    linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+/* Stage Scaling */
+#viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+#stage {
+  width: 1600px;
+  height: 900px;
+  position: relative;
+  transform-origin: center center;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--bg-stage);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-stage);
+}
+
+body.is-fullscreen #stage,
+:fullscreen #stage {
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+
+body.fs-idle { cursor: none; }
+body.fs-idle #nav-bar {
+  opacity: 0;
+  transform: translateX(-50%) translateY(16px);
+  pointer-events: none;
+}
+
+/* Slides & Directional Transitions */
+.slide {
+  position: absolute;
+  inset: 0;
+  padding: var(--slide-pad-top) var(--slide-pad-x) var(--slide-pad-bottom);
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(26px);
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.38s ease;
+}
+
+.slide.dir-prev { transform: translateX(-26px); }
+.slide.dir-next { transform: translateX(26px); }
+
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+/* Consistent Slide Footer Chrome (via pseudo-element so DOM text stays frozen) */
+.slide:not(:first-child)::after {
+  content: "DEPI Team 5 · Glossy For Her   |   " attr(data-slide-num);
+  position: absolute;
+  left: var(--slide-pad-x);
+  right: var(--slide-pad-x);
+  bottom: 20px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  text-align: right;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  pointer-events: none;
+}
+
+/* Slide Header */
+.slide-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.section-tag {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  margin-bottom: 6px;
+}
+
+.slide-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
+
+.slide-subtitle {
+  font-size: 16px;
+  color: var(--text-muted);
+  max-width: 470px;
+  text-align: right;
+  line-height: 1.4;
+}
+
+/* Cards & Layout Utilities */
+.slide-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 18px;
+}
+
+.slide-body.body-center { justify-content: center; }
+.slide-body.body-between { justify-content: space-between; }
+
+.flex-1 { flex: 1; min-height: 0; }
+.col-stack { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.col-stack > .card { flex: 1; }
+.mt-0 { margin-top: 0; }
+.mt-sm { margin-top: 8px; }
+.mt-md { margin-top: 16px; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; align-items: stretch; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; align-items: stretch; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; align-items: stretch; }
+.split-60-40 { display: grid; grid-template-columns: 1.42fr 1fr; gap: 24px; align-items: stretch; }
+.split-40-60 { display: grid; grid-template-columns: 1fr 1.42fr; gap: 24px; align-items: stretch; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--card-pad-y) var(--card-pad-x);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.card-center { justify-content: center; }
+.card-hero-pad { padding: 26px 32px; }
+.card-row-banner {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 24px;
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.card-emerald { border-top: 3px solid var(--accent-emerald); }
+.card-cyan { border-top: 3px solid var(--accent-cyan); }
+.card-rose { border-top: 3px solid var(--accent-rose); }
+.card-amber { border-top: 3px solid var(--accent-amber); }
+
+.card-title-md { font-family: var(--font-display); font-size: 21px; font-weight: 700; margin-bottom: 12px; color: var(--text-main); }
+.card-title-sm { font-family: var(--font-display); font-size: 19px; font-weight: 700; margin-bottom: 8px; color: var(--text-main); }
+.issue-title { font-family: var(--font-display); font-weight: 700; font-size: 18px; margin-bottom: 6px; color: var(--text-main); }
+.takeaway-quote { font-family: var(--font-display); font-size: 27px; font-weight: 700; line-height: 1.38; color: var(--text-main); }
+
+.kpi-label {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+
+.kpi-value {
+  font-family: var(--font-display);
+  font-size: var(--fs-kpi);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
+
+.kpi-value-md { font-size: var(--fs-kpi-md); }
+.kpi-value-stack { font-size: 25px; padding-top: 6px; }
+.kpi-unit { font-size: 18px; font-weight: 600; opacity: 0.85; }
+
+.kpi-note {
+  font-size: var(--fs-note);
+  color: var(--text-secondary);
+  margin-top: 8px;
+  line-height: 1.45;
+}
+
+.body-prose {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.callout-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-body);
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+
+.c-emerald { color: var(--accent-emerald); }
+.c-cyan { color: var(--accent-cyan); }
+.c-rose { color: var(--accent-rose); }
+.c-amber { color: var(--accent-amber); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.30);
+}
+.badge-start { align-self: flex-start; margin-bottom: 10px; }
+.badge-emerald { background: rgba(16, 185, 129, 0.14); color: var(--accent-emerald); border-color: rgba(16, 185, 129, 0.30); }
+.badge-rose { background: rgba(244, 63, 94, 0.14); color: var(--accent-rose); border-color: rgba(244, 63, 94, 0.30); }
+.badge-amber { background: rgba(245, 158, 11, 0.14); color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.30); }
+
+/* Lists & Tables */
+.clean-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.clean-list li {
+  position: relative;
+  padding-left: 20px;
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.clean-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+}
+
+.clean-list.rose li::before { background: var(--accent-rose); }
+.clean-list.emerald li::before { background: var(--accent-emerald); }
+.clean-list.amber li::before { background: var(--accent-amber); }
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-note);
+}
+
+table.data-table th {
+  text-align: left;
+  padding: 9px 10px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+table.data-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+table.data-table tr:last-child td { border-bottom: none; }
+table.data-table .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text-main); }
+table.data-table .num.c-emerald { color: var(--accent-emerald); }
+table.data-table .num.c-cyan { color: var(--accent-cyan); }
+table.data-table .num.c-rose { color: var(--accent-rose); }
+table.data-table .num.c-amber { color: var(--accent-amber); }
+
+/* Source Footer inside slide */
+.source-line {
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Stacked Bar (Slide 14) */
+.stack-bar {
+  display: flex;
+  height: 52px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.stack-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: var(--fs-caption);
+  color: #FFFFFF;
+}
+.seg-never { width: 24.2%; background: var(--accent-rose); }
+.seg-no90 { width: 23.1%; background: var(--accent-rose-deep); }
+.seg-over { width: 27.5%; background: var(--accent-amber); color: #070B14; }
+.seg-slow { width: 10.5%; background: var(--accent-amber-deep); color: #FFFFFF; }
+.seg-healthy { width: 14.7%; background: var(--accent-emerald); color: #070B14; }
+
+/* Interactive Tabs */
+.tab-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  background: var(--surface-solid);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  padding: 9px 16px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.tab-btn:hover { border-color: var(--accent-cyan); color: var(--text-main); }
+.tab-btn.active {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--accent-cyan);
+  color: var(--text-main);
+}
+
+.tab-panel { display: none; flex: 1; min-height: 0; }
+.tab-panel.active {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: tabFadeIn 0.24s ease forwards;
+}
+
+@keyframes tabFadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Media & Lightbox */
+.shot-frame {
+  flex: 1;
+  min-height: 0;
+  background: var(--bg-frame);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-frame);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: zoom-in;
+  padding: 8px;
+}
+
+.shot-frame img {
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.zoom-hint {
+  position: absolute;
+  bottom: 12px;
+  right: 14px;
+  background: rgba(7, 11, 20, 0.88);
+  border: 1px solid var(--border-strong);
+  color: #F8FAFC;
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+
+/* Cover Slide */
+.cover-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cover-logos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo-pill {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.logo-pill img { height: 42px; width: auto; object-fit: contain; }
+
+.cover-hero { max-width: 1140px; }
+
+.cover-kicker {
+  display: inline-block;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-emerald);
+  margin-bottom: 14px;
+}
+
+.cover-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-cover);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  margin-bottom: 18px;
+  color: var(--text-main);
+}
+
+.cover-desc {
+  font-size: 22px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  max-width: 920px;
+}
+
+.cover-meta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+
+/* People Cards */
+.person-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent-cyan);
+  background: #1E293B;
+}
+
+.eyouth-logo {
+  height: 88px;
+  border-radius: var(--radius-md);
+  object-fit: contain;
+  background: #FFFFFF;
+  padding: 6px;
+}
+
+.person-name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.person-role {
+  font-size: 15px;
+  color: var(--accent-emerald);
+  font-weight: 600;
+}
+
+.profile-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.profile-link:hover {
+  color: var(--accent-cyan);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.person-card a:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* Bottom Navigation Bar */
+#nav-bar {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-nav);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  box-shadow: var(--shadow-elevated);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.nav-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.nav-btn:hover:not(:disabled) {
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text-main);
+}
+
+.nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.nav-btn.active-toggle {
+  background: rgba(56, 189, 248, 0.20);
+  color: var(--accent-cyan);
+  border-color: rgba(56, 189, 248, 0.40);
+}
+
+#slide-counter {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  padding: 0 8px;
+  min-width: 68px;
+  text-align: center;
+}
+
+/* Thinner, cleaner Progress Bar */
+#progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(148, 163, 184, 0.14);
+  z-index: 50;
+}
+
+#progress-fill {
+  height: 100%;
+  width: 5%;
+  background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan));
+  transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Modals: Overview, Speaker Notes, Lightbox */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--modal-backdrop);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 36px;
+}
+
+.modal-backdrop.open { display: flex; }
+
+#overview-grid {
+  max-width: 1280px;
+  width: 100%;
+  max-height: 84vh;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  padding: 8px;
+}
+
+.ov-card {
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-main);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.ov-card:hover { border-color: var(--accent-cyan); transform: translateY(-2px); }
+.ov-card.current { border-color: var(--accent-emerald); background: rgba(16, 185, 129, 0.14); }
+.ov-num { font-size: 13px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 4px; }
+.ov-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
+
+#notes-drawer {
+  position: fixed;
+  right: 20px;
+  bottom: 68px;
+  width: 460px;
+  max-height: 360px;
+  z-index: 60;
+  background: var(--surface-drawer);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-elevated);
+}
+
+#notes-drawer.open { display: flex; }
+.drawer-header { display: flex; justify-content: space-between; align-items: center; }
+.drawer-title { font-size: 14px; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+.drawer-close-btn { padding: 2px 10px; }
+#notes-body { font-size: 15px; line-height: 1.55; color: var(--text-secondary); overflow-y: auto; }
+
+#lightbox-img {
+  max-width: 92vw;
+  max-height: 88vh;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-elevated);
+}
+
+#lightbox-modal.open #lightbox-img {
+  animation: lightboxZoom 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lightboxZoom {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.modal-close {
+  position: fixed;
+  top: 20px;
+  right: 28px;
+  background: var(--surface-solid);
+  color: var(--text-main);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Code block */
+.code-box {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.55;
+  background: var(--bg-frame);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  color: var(--text-main);
+  overflow-x: auto;
+  margin-top: auto;
+}
+
+/* SVG chart helpers */
+.chart-box {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+svg.viz { width: 100%; height: 100%; overflow: visible; }
+.chart-legend { font-size: var(--fs-caption); color: var(--text-muted); margin-top: 8px; }
+
+/* Staggered Reveal Animations (re-triggered on slide activation) */
+@keyframes revealItem {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.slide.active .reveal-item {
+  opacity: 0;
+  animation: revealItem 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--stagger, 0ms);
+}
+
+@keyframes growBarY {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+.slide.active .chart-bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
+  animation: growBarY 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--bar-delay, 80ms);
+}
+
+.slide.active .waterfall-bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
+  animation: growBarY 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--bar-delay, 80ms);
+}
+
+.slide.active .waterfall-bar.wf-neg {
+  transform-origin: 50% 0%;
+}
+
+@keyframes drawPath {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes fadePoint {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.slide.active .avail-path {
+  animation: drawPath 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.slide.active .avail-pt {
+  opacity: 0;
+  animation: fadePoint 0.25s ease forwards;
+  animation-delay: var(--pt-delay, 100ms);
+}
+
+/* Focus visibility */
+button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .slide { transition: none; transform: none; }
+  #progress-fill { transition: none; }
+  #nav-bar { transition: none; }
+  .tab-panel.active { animation: none; }
+  #lightbox-modal.open #lightbox-img { animation: none; }
+  .slide.active .reveal-item { opacity: 1; animation: none; }
+  .slide.active .chart-bar,
+  .slide.active .waterfall-bar { transform: scaleY(1); animation: none; }
+  .slide.active .avail-path { animation: none; stroke-dashoffset: 0 !important; }
+  .slide.active .avail-pt { opacity: 1; animation: none; }
+}
+
+  /* ---- v3 polish: vertical balance + larger media frames ---- */
+  .card { justify-content: center; }
+  .card-row-banner { justify-content: space-between; }
+  .shot-frame { padding: 0; }
+  .slide-body > .flex-1 { min-height: 0; }
+  .video-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+    background: #000; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .video-wrap video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .slide-body { justify-content: center; }
+</style></head>
+<body>
+<div aria-hidden="true" class="bg-grid"></div>
+<div id="progress-track"><div id="progress-fill"></div></div>
+<main id="viewport">
+<div aria-label="Presentation Stage" id="stage" role="region">
+<!-- SLIDE 1: COVER -->
+<section class="slide active" data-notes="Welcome the evaluation committee. Introduce Glossy For Her: a real Egyptian cosmetics retail store analyzed end-to-end from raw POS exports to SQL Server, Python, Excel, and Tableau." data-title="Cover &amp; Project Identity">
+<div class="cover-wrap">
+<div class="cover-logos">
+<div class="logo-pill">
+<img alt="DEPI Logo" src="depi_logo.png"/>
+<img alt="MCIT Logo" src="Mcit_logo.png"/>
+</div>
+<span class="badge badge-emerald">DEPI Graduation Project · Data Analytics Track · CAI5_DAT3_S6</span>
+</div>
+<div class="cover-hero">
+<span class="cover-kicker">Team 5 · Retail Analytics &amp; Business Intelligence</span>
+<h1 class="cover-title">Glossy For Her<br/><span class="c-cyan">Store Analytics &amp; BI</span></h1>
+<p class="cover-desc">Auditing 10 months of POS transactions (Nov 2025 – Sep 2026) to diagnose a 74.8% monthly revenue decline, isolate 158.9K EGP in stagnant stock, and build an auditable SQL Server, Power BI &amp; Tableau decision system with an interactive Streamlit app.</p></div>
+<div class="cover-meta">
+<div class="card">
+<div class="kpi-label">Retail Net Sales</div>
+<div class="kpi-value c-emerald">901,987 <span class="kpi-unit">EGP</span></div>
+<div class="kpi-note">Reconciled from 978,248 EGP gross book</div>
+</div>
+<div class="card">
+<div class="kpi-label">Retail Net Profit</div>
+<div class="kpi-value c-cyan">192,534 <span class="kpi-unit">EGP</span></div>
+<div class="kpi-note">21.35% verified net profit margin</div>
+</div>
+<div class="card">
+<div class="kpi-label">Audited Scope</div>
+<div class="kpi-value">5,481 <span class="kpi-unit">Invoices</span></div>
+<div class="kpi-note">1,437 SKUs across 289 trading days</div>
+</div>
+<div class="card">
+  <div class="kpi-label">Core Stack</div>
+  <div class="kpi-value kpi-value-stack">Python · SQL · Power BI · Tableau</div>
+  <div class="kpi-note">Plus Excel &amp; Streamlit App</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 2: INSTRUCTORS -->
+<section class="slide" data-notes="Acknowledgment of DEPI instructors and eYouth training partner." data-title="Instructors &amp; Partners">
+<div class="slide-header">
+<div>
+<div class="section-tag">Acknowledgments</div>
+<h2 class="slide-title">Our Instructors &amp; Training Partner</h2>
+</div>
+<div class="slide-subtitle">
+      Guidance across technical architecture, freelancing readiness, and presentation delivery
+    </div>
+</div>
+<div class="slide-body body-center">
+<div class="grid-4">
+<div class="person-card">
+<img alt="Ammar Mostafa Kamel" class="avatar" src="ammar-mostafa-kamel.jpeg"/>
+<a class="person-name profile-link" href="https://www.linkedin.com/in/ammar-mostafa-kamel/" rel="noopener noreferrer" target="_blank">
+          Ammar Mostafa Kamel ↗
+        </a>
+<div class="person-role">Technical Track Instructor</div>
+<div class="kpi-note">Data modeling, SQL Server architecture, and analytical rigor</div>
+</div>
+<div class="person-card">
+<img alt="Yasmin Ali" class="avatar" src="yasmin-ali.png"/>
+<a class="person-name profile-link" href="https://www.linkedin.com/in/yasmin-ali08/" rel="noopener noreferrer" target="_blank">
+          Yasmin Ali ↗
+        </a>
+<div class="person-role">Freelancing &amp; Coaching</div>
+<div class="kpi-note">Client communication, project scoping, and market positioning</div>
+</div>
+<div class="person-card">
+<img alt="Omar Gaber" class="avatar" src="omar-gaber.jpeg"/>
+<a class="person-name profile-link" href="https://www.linkedin.com/in/omar-gaber1491/" rel="noopener noreferrer" target="_blank">
+          Omar Gaber ↗
+        </a>
+<div class="person-role">Soft Skills Instructor</div>
+<div class="kpi-note">Executive storytelling and technical defense skills</div>
+</div>
+<div class="person-card card-center">
+<a href="https://www.linkedin.com/company/eyouth" rel="noopener noreferrer" target="_blank">
+<img alt="eYouth Logo" class="eyouth-logo" src="eyouth_logo.jpeg"/>
+</a>
+<a class="person-name profile-link" href="https://www.linkedin.com/company/eyouth" rel="noopener noreferrer" target="_blank">
+          eYouth ↗
+        </a>
+<div class="person-role c-cyan">Training Implementation Partner</div>
+<div class="kpi-note">Digital Egypt Pioneers Initiative (DEPI) — MCIT</div>
+</div>
+</div>
+</div>
+</section>
+<section class="slide" data-notes="Introduction of Team 5 members and their actual project contributions." data-title="Project Team (Team 5)">
+<div class="slide-header">
+<div>
+<div class="section-tag">Team 5 · CAI5_DAT3_S6</div>
+<h2 class="slide-title">Project Team &amp; Ownership</h2>
+</div>
+<div class="slide-subtitle">
+      Five analysts collaborating across the full data lifecycle
+    </div>
+</div>
+<div class="slide-body body-center">
+<div class="grid-5">
+<div class="person-card">
+<img alt="Mahmoud Abdelrazik" class="avatar" src="mahmoud-abdelrazik.png"/>
+<a class="person-name profile-link" href="https://www.linkedin.com/in/mahmoud-abdelrazik-09825b321/" rel="noopener noreferrer" target="_blank">
+          Mahmoud Abdelrazik ↗
+        </a>
+<div class="person-role">Team Leader</div>
+<span class="badge badge-emerald">Python &amp; Chatbot</span>
+<div class="kpi-note">POS parser, data cleaning, EDA &amp; AI chatbot integration</div>
+</div>
+<div class="person-card">
+<img alt="Mahmoud Mohamed Abdelhafez" class="avatar" src="mahmoud-mohamed-abdelhafez.png"/>
+<a class="person-name profile-link" href="https://www.linkedin.com/in/mahmoud-mohamed-abdelhafez/" rel="noopener noreferrer" target="_blank">
+          Mahmoud Mohamed ↗
+        </a>
+<div class="person-role">Database &amp; Tableau</div>
+<span class="badge">SQL Server &amp; Tableau</span>
+<div class="kpi-note">schema , 13 analytical SQL scripts &amp; 4 Tableau dashboards</div>
+</div>
+<div class="person-card">
+<img alt="Adham Ahmed" class="avatar" src="adham-ahmed.png"/>
+<a class="person-name profile-link" href="https://www.linkedin.com/in/adham-ahmed-793311377/" rel="noopener noreferrer" target="_blank">
+          Adham Ahmed ↗
+        </a>
+<div class="person-role">Data Analyst &amp; App Dev</div>
+<span class="badge">SQL ETL &amp; Streamlit</span>
+<div class="kpi-note">Loading data from SQL Server &amp; building interactive Streamlit app</div>
+</div>
+<div class="person-card">
+<img alt="Mahmoud Khairy" class="avatar" src="mahmoud-khairy.png"/>
+<a class="person-name profile-link" href="https://www.linkedin.com/in/mahmoud-khairy-06512932a/" rel="noopener noreferrer" target="_blank">
+          Mahmoud Khairy ↗
+        </a>
+<div class="person-role">BI &amp; Excel Analyst</div>
+<span class="badge">Power BI &amp; Excel</span>
+<div class="kpi-note">Interactive Power BI reports, KPI workbook &amp; Excel dashboard</div>
+</div>
+<div class="person-card">
+<img alt="Yousef Tamer" class="avatar" src="yousef-tamer.png"/>
+<a class="person-name profile-link" href="https://www.linkedin.com/in/yousef-tamer-analytics?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android" rel="noopener noreferrer" target="_blank">
+          Yousef Tamer ↗
+        </a>
+<div class="person-role">BI Developer</div>
+<span class="badge">Power BI</span>
+<div class="kpi-note">Data modeling, DAX measures &amp; interactive Power BI dashboards</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 4: BUSINESS PROBLEM & OBJECTIVES -->
+<section class="slide" data-notes="Explain why the store owner approached us: revenue was falling sharply, cash felt tight despite full shelves, and the POS exports were unusable for direct BI. State our 4 concrete objectives." data-title="Business Problem &amp; Objectives">
+<div class="slide-header">
+<div>
+<div class="section-tag">01 · Introduction &amp; Business Problem</div>
+<h2 class="slide-title">The Business Problem &amp; Project Objectives</h2>
+</div>
+<div class="slide-subtitle">Turning fragmented POS exports into an auditable decision system</div>
+</div>
+<div class="slide-body">
+<div class="grid-2 flex-1">
+<div class="card card-rose">
+<div class="kpi-label c-rose">Core Business Pain Points</div>
+<h3 class="card-title-md">Why the Store Needed Analytics</h3>
+<ul class="clean-list rose">
+<li><strong>Severe Revenue Contraction:</strong> Monthly net sales fell <strong>74.8%</strong> between Dec 2025 (159,603 EGP) and Aug 2026 (40,288 EGP).</li>
+<li><strong>Misdiagnosed Cause:</strong> Management feared prices were too high and considered store-wide discounts that would erode the 21.35% net margin.</li>
+<li><strong>Cash-Flow Squeeze:</strong> Capital was locked on shelves while fast-moving items stocked out—catalogue availability dropped from 97.9% to 62.9%.</li>
+<li><strong>Unusable POS Exports:</strong> Multi-row Excel ledgers, missing unit costs, internal withdrawals mixed into sales, and 99.86% uncategorized SKUs blocked direct reporting.</li>
+</ul>
+</div>
+<div class="card card-emerald">
+<div class="kpi-label c-emerald">Project Objectives</div>
+<h3 class="card-title-md">What We Built &amp; Found</h3>
+<ul class="clean-list emerald">
+<li><strong>1. Audit &amp; Reconcile Financials:</strong> Separate internal non-retail entries (62,482 EGP) and returns (-13,780 EGP) to establish true retail net sales (901,987 EGP).</li>
+<li><strong>2. Build a Relational Data Warehouse:</strong> Load cleaned data into a normalized SQL Server Star Schema with foreign keys, indexes, and 9 analytical views.</li>
+<li><strong>3. Diagnose the Revenue Drop:</strong> Decompose sales into Traffic × Ticket and test the impact of purchase halts and stockouts.</li>
+<li><strong>4. Deliver Actionable BI:</strong> Build 4 interactive Tableau dashboards and an Excel executive workbook to guide restocking, liquidation, and staffing.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 5: DATASET OVERVIEW & SOURCES -->
+<section class="slide" data-notes="Walk through the 8 raw CSV tables exported from the POS system, exact row counts, and the 10-month date window (highlighting that Nov 2025 and Sep 2026 are partial months)." data-title="Dataset Overview &amp; Structure">
+<div class="slide-header">
+<div>
+<div class="section-tag">02 · Dataset Overview</div>
+<h2 class="slide-title">Data Sources &amp; Raw Table Inventory</h2>
+</div>
+<div class="slide-subtitle">2025-11-28 to 2026-09-14 · 289 retail trading days</div>
+</div>
+<div class="slide-body">
+<div class="split-60-40 flex-1">
+<div class="card">
+<div class="kpi-label">8 Raw POS Tables (data/raw/)</div>
+<table class="data-table">
+<thead>
+<tr><th>Table / File</th><th class="num">Rows</th><th class="num">Cols</th><th>Grain &amp; Role</th></tr>
+</thead>
+<tbody>
+<tr><td><code>raw_sales_invoices.csv</code></td><td class="num">5,505</td><td class="num">23</td><td>Sales invoice headers</td></tr>
+<tr><td><code>raw_sales_items.csv</code></td><td class="num">10,891</td><td class="num">11</td><td>Sales line items (SKU level)</td></tr>
+<tr><td><code>raw_sales_returns_invoices.csv</code></td><td class="num">127</td><td class="num">24</td><td>Return invoice headers</td></tr>
+<tr><td><code>raw_sales_returns_items.csv</code></td><td class="num">157</td><td class="num">11</td><td>Returned SKU line items</td></tr>
+<tr><td><code>raw_purchase_invoices.csv</code></td><td class="num">32</td><td class="num">21</td><td>Supplier purchase headers</td></tr>
+<tr><td><code>raw_purchase_items.csv</code></td><td class="num">1,658</td><td class="num">10</td><td>Purchased SKU line items</td></tr>
+<tr><td><code>raw_products.csv</code></td><td class="num">1,437</td><td class="num">11</td><td>Master product &amp; stock catalog</td></tr>
+<tr><td><code>raw_accounts.csv</code></td><td class="num">37</td><td class="num">19</td><td>Chart of accounts (customers/suppliers/internal)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="col-stack">
+<div class="card card-cyan">
+<div class="kpi-label c-cyan">Temporal Coverage</div>
+<div class="kpi-value kpi-value-md">289 Trading Days</div>
+<div class="kpi-note mt-sm">
+<strong>Sales:</strong> 2025-11-28 to 2026-09-14<br/>
+<strong>Purchases:</strong> 2025-11-23 to 2026-08-01<br/>
+<strong>Returns:</strong> 2025-11-28 to 2026-09-23
+                </div>
+</div>
+<div class="card card-amber">
+<div class="kpi-label c-amber">Boundary Caveat (Partial Months)</div>
+<ul class="clean-list amber">
+<li><strong>Nov 2025 (2025-11):</strong> Only <strong>3 trading days</strong> (231 invoices) — excluded from full-month trend comparisons.</li>
+<li><strong>Sep 2026 (2026-09):</strong> Only <strong>14 trading days</strong> (119 invoices) — excluded from full-month comparisons.</li>
+<li><strong>Full-Month Comparison Window:</strong> Dec 2025 through Aug 2026 (9 complete months).</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="source-line"><span>Source: data/raw/*.csv &amp; data/processed/cleaned_*.csv</span><span>Zero row loss between raw and processed tables</span></div>
+</div>
+</section>
+<!-- SLIDE 6: ARCHITECTURE & DATA FLOW -->
+<section class="slide" data-notes="Explain the 4-stage pipeline: Raw Excel/POS extraction -&gt; Python wrangling &amp; validation -&gt; SQL Server Star Schema -&gt; Tableau &amp; Excel BI." data-title="Technical Architecture &amp; Pipeline">
+<div class="slide-header">
+<div>
+<div class="section-tag">03 · System Architecture</div>
+<h2 class="slide-title">End-to-End Analytics Pipeline</h2>
+</div>
+<div class="slide-subtitle">Reproducible workflow from raw POS exports to executive BI</div>
+</div>
+<div class="slide-body body-center">
+<div class="grid-4">
+<div class="card card-rose">
+<span class="badge badge-rose badge-start">Stage 1 · Extraction</span>
+<h3 class="card-title-sm">Raw POS Parsing</h3>
+<p class="kpi-note mt-0"><code>01_extract_excel_to_csv.py</code> &amp; <code>parse_utils.py</code></p>
+<ul class="clean-list rose">
+<li>Flattens multi-row Excel invoice blocks into header + line tables</li>
+<li>Preserves barcodes as strings</li>
+<li>Outputs 8 raw CSVs</li>
+</ul>
+</div>
+<div class="card card-cyan">
+<span class="badge badge-start">Stage 2 · Wrangling</span>
+<h3 class="card-title-sm">Python Cleaning</h3>
+<p class="kpi-note mt-0"><code>finalize_cleaned_data.py</code> (pandas, numpy, re)</p>
+<ul class="clean-list">
+<li>Computes <code>unit_cost</code> per line</li>
+<li>Flags <code>is_retail_sale</code> &amp; <code>is_internal</code></li>
+<li>Normalizes Arabic names &amp; classifies 6 categories</li>
+</ul>
+</div>
+<div class="card card-emerald">
+<span class="badge badge-emerald badge-start">Stage 3 · DB</span>
+<h3 class="card-title-sm">SQL Server DB</h3>
+<p class="kpi-note mt-0"><code>load_data_to_sql.py</code> (pyodbc) + 13 SQL scripts</p>
+<ul class="clean-list emerald">
+<li>Star schema: 3 Dims, 6 Facts, <code>MissingInvoicesLog</code></li>
+<li>Window-function Pareto &amp; 45-day restock lift</li>
+<li>Exports 9 BI views to CSV</li>
+</ul>
+</div>
+<div class="card card-amber">
+<span class="badge badge-amber badge-start">Stage 4 · BI &amp; EDA</span>
+<h3 class="card-title-sm">Tableau, Power BI, Streamlit, Excel &amp; EDA</h3>
+<p class="kpi-note mt-0"><code>Glossy_For_Her.twb</code>, <code>.xlsx</code>, <code>.ipynb</code></p>
+<ul class="clean-list amber">
+<li>4 Tableau dashboards</li>
+<li>4 Power BI dashboards</li>
+<li>5 Excel Executive Dashboard </li>
+<li>Jupyter EDA (matplotlib, seaborn, plotly)</li>
+</ul>
+</div>
+</div>
+<div class="card card-row-banner">
+<div><strong>Integrity Guarantee:</strong> Every stage is verified by automated reconciliation checks—header totals match summed line items, and SQL view totals match Python CSVs to the piastre.</div>
+<span class="badge badge-emerald">100% Reconciled</span>
+</div>
+</div>
+</section>
+<!-- SLIDE 7: DATA QUALITY ASSESSMENT -->
+<section class="slide" data-notes="Present the 8 concrete data quality problems discovered in the raw POS exports, with exact counts verified from raw_products, raw_sales_invoices, and raw_sales_returns_invoices." data-title="Data Quality Audit (8 Issues)">
+<div class="slide-header">
+<div>
+<div class="section-tag">04 · Data Quality Assessment</div>
+<h2 class="slide-title">8 Critical POS Data Quality Issues Detected</h2>
+</div>
+<div class="slide-subtitle">Why analyzing raw POS exports directly produces false conclusions</div>
+</div>
+<div class="slide-body">
+<div class="grid-4 flex-1">
+<div class="card card-rose">
+<div class="kpi-label c-rose">01 · Structure</div>
+<div class="issue-title">Hierarchical Excel Export</div>
+<div class="kpi-note">Invoice headers, variable item rows, summary rows, and blank delimiters stacked in one sheet.</div>
+</div>
+<div class="card card-rose">
+<div class="kpi-label c-rose">02 · Missing Cost</div>
+<div class="issue-title">No Unit COGS at Sale</div>
+<div class="kpi-note">10,891 sales lines stored price and profit, but omitted historical unit cost.</div>
+</div>
+<div class="card card-rose">
+<div class="kpi-label c-rose">03 · Scope Contamination</div>
+<div class="issue-title">24 Non-Retail Invoices</div>
+<div class="kpi-note">62,482 EGP in partner withdrawals, staff, expense &amp; supplier entries mixed into sales.</div>
+</div>
+<div class="card card-rose">
+<div class="kpi-label c-rose">04 · Taxonomy</div>
+<div class="issue-title">99.86% Uncategorized</div>
+<div class="kpi-note">1,435 of 1,437 raw SKUs had NULL <code>source_category</code> and inconsistent Arabic spellings.</div>
+</div>
+<div class="card card-amber">
+<div class="kpi-label c-amber">05 · Inventory Anomaly</div>
+<div class="issue-title">84 Negative-Stock SKUs</div>
+<div class="kpi-note">Items sold before purchase invoices were entered (-13,801.10 EGP valuation distortion).</div>
+</div>
+<div class="card card-amber">
+<div class="kpi-label c-amber">06 · Customer Gap</div>
+<div class="issue-title">98.83% Walk-In Retail</div>
+<div class="kpi-note">5,417 of 5,481 retail invoices lack customer IDs; only 13 named customers exist.</div>
+</div>
+<div class="card card-amber">
+<div class="kpi-label c-amber">07 · Returns &amp; Gaps</div>
+<div class="issue-title">4 Unlinked Returns · 26 Gaps</div>
+<div class="kpi-note">4 of 127 returns have <code>original_invoice_no = 0</code>; 26 invoice numbers missing (1–5,531).</div>
+</div>
+<div class="card card-amber">
+<div class="kpi-label c-amber">08 · Formatting</div>
+<div class="issue-title">Barcode Float Casting</div>
+<div class="kpi-note">Excel converted barcodes to floats (<code>.0</code>) / scientific notation; 34 SKUs missing barcodes.</div>
+</div>
+</div>
+<div class="source-line"><span>Source: Direct audit of data/raw/*.csv &amp; MissingInvoicesLog</span><span>All 8 issues logged and handled in Python + SQL</span></div>
+</div>
+</section>
+<!-- SLIDE 8: DATA CLEANING & FEATURE ENGINEERING -->
+<section class="slide" data-notes="Explain HOW we fixed the 8 issues in Python (parse_transactions, unit_cost formula, is_retail_sale flag, clean_arabic_string + regex classifier, barcode .0 stripping). Use the interactive tabs to inspect the actual evidence." data-title="Data Cleaning &amp; Feature Engineering">
+<div class="slide-header">
+<div>
+<div class="section-tag">05 · Data Cleaning &amp; Preprocessing</div>
+<h2 class="slide-title">Cleaning Logic &amp; Feature Engineering</h2>
+</div>
+<div class="tab-bar" role="tablist">
+<button class="tab-btn active" data-tab="clean-logic">Engineering Logic</button>
+<button class="tab-btn" data-tab="clean-img1">Before / After Matrix</button>
+<button class="tab-btn" data-tab="clean-img2">Python Validation</button>
+</div>
+</div>
+<div class="slide-body">
+<div class="tab-panel active" id="clean-logic">
+<div class="grid-2 flex-1">
+<div class="card card-cyan">
+<div class="kpi-label c-cyan">Financial &amp; Structural Fixes</div>
+<ul class="clean-list">
+<li><strong>Header/Line Split:</strong> <code>parse_transactions()</code> in <code>parse_utils.py</code> splits hierarchical Excel sheets into <code>sales_invoices</code> (5,505) &amp; <code>sales_items</code> (10,891).</li>
+<li><strong>Safe Unit Cost (COGS):</strong> Engineered <code>unit_cost = (line_final - profit) / qty</code> with a <code>qty == 0</code> guard in <code>finalize_cleaned_data.py</code>.</li>
+<li><strong>Retail Scope Isolation:</strong> Classified 37 accounts (8 internal, 14 customer, 15 supplier); set <code>is_retail_sale = 1</code> for Walk-in &amp; Named Customers only.</li>
+<li><strong>Barcode Protection:</strong> Enforced string <code>dtype</code> ingestion and regex <code>re.sub(r'\.0$', '', val)</code> to protect join keys.</li>
+</ul>
+</div>
+<div class="card card-emerald">
+<div class="kpi-label c-emerald">Arabic NLP &amp; Category Classification</div>
+<ul class="clean-list emerald">
+<li><strong>Text Normalization:</strong> <code>clean_arabic_string()</code> strips diacritics, unifies Alef/Yaa/Taa Marbuta variants, and removes hidden Unicode spaces.</li>
+<li><strong>Keyword Classifier:</strong> Classified <strong>1,025 of 1,437 SKUs (71.33%)</strong> into 6 beauty departments; isolated 44 out-of-scope items (Personal Care/Packaging).</li>
+<li><strong>Transparent Residual:</strong> <strong>412 SKUs (28.67%)</strong> with ambiguous/brand-only names remain explicitly tagged <code>Uncategorized</code> rather than guessed.</li>
+</ul>
+<div class="code-box">unit_cost = np.where(qty != 0, (line_final - profit) / qty, 0.0)</div>
+</div>
+</div>
+</div>
+<div class="tab-panel" id="clean-img1">
+<div class="shot-frame flex-1" data-zoom="01_excel_data_cleaning_before_after.png">
+<img alt="Excel Data Cleaning Before and After" src="01_excel_data_cleaning_before_after.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+</div>
+<div class="tab-panel" id="clean-img2">
+<div class="shot-frame flex-1" data-zoom="02_python_pipeline_and_validation.png">
+<img alt="Python Pipeline and Validation" src="02_python_pipeline_and_validation.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 9: DATABASE DESIGN & SQL IMPLEMENTATION -->
+<section class="slide" data-notes="Showcase the SQL Server database cosmetics_store: 3 dimension tables, 6 fact tables, MissingInvoicesLog, indexes, and 9 analytical views powering Tableau." data-title="SQL Server Star Schema">
+<div class="slide-header">
+<div>
+<div class="section-tag">06 · Database Design &amp; SQL Server</div>
+<h2 class="slide-title">Relational Star Schema &amp; Analytical Views</h2>
+</div>
+<div class="slide-subtitle">Database: <code>cosmetics_store</code> · Loaded via <code>pyodbc</code></div>
+</div>
+<div class="slide-body">
+<div class="flex-1" style="display:grid;grid-template-columns:0.82fr 1.85fr;gap:24px;align-items:stretch">
+<div class="col-stack">
+<div class="card card-cyan">
+<div class="kpi-label c-cyan">Schema Architecture</div>
+<ul class="clean-list">
+<li><strong>3 Dimensions:</strong> <code>DimProduct</code> (1,437), <code>DimAccount</code> (37), <code>DimDate</code> (generated calendar).</li>
+<li><strong>6 Fact Tables:</strong> <code>FactSalesInvoice</code>, <code>FactSalesItem</code>, <code>FactPurchaseInvoice</code>, <code>FactPurchaseItem</code>, <code>FactSalesReturnInvoice</code>, <code>FactSalesReturnItem</code>.</li>
+<li><strong>Audit Log:</strong> <code>MissingInvoicesLog</code> (26 sequence gaps).</li>
+</ul>
+</div>
+<div class="card card-emerald">
+<div class="kpi-label c-emerald">SQL Analytics Layer</div>
+<ul class="clean-list emerald">
+<li><strong>13 Analytical Scripts:</strong> Monthly trends, hourly patterns, category margins, Pareto <code>SUM() OVER()</code>, RFM, restock lift.</li>
+<li><strong>9 BI Views:</strong> <code>vw_FactSalesLines</code> (11,048 rows), <code>vw_StoreNetSalesSummary</code>, <code>vw_KpiMonthly</code>, <code>vw_InventoryHealth</code>, etc.</li>
+</ul>
+</div>
+</div>
+<div class="shot-frame" data-zoom="05_sql_relational_schema_erd.png">
+<img alt="SQL Server Relational Schema ERD" src="05_sql_relational_schema_erd.png"/>
+<span class="zoom-hint">Click to zoom ERD</span>
+</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 10: FINANCIAL RECONCILIATION & EXECUTIVE KPIs -->
+<section class="slide" data-notes="Walk through the exact financial bridge from Gross Book Sales (978,248.29 EGP) minus Internal Entries (-62,482.00 EGP) = Retail Gross Sales (915,766.29 EGP) minus Returns (-13,779.78 EGP) = Retail Net Sales (901,986.51 EGP)." data-title="Key KPIs &amp; Financial Reconciliation">
+<div class="slide-header">
+<div>
+<div class="section-tag">07 · Key KPIs &amp; Reconciliation</div>
+<h2 class="slide-title">Verified Financial Bridge &amp; Core KPIs</h2>
+</div>
+<div class="slide-subtitle">Source: <code>vw_StoreNetSalesSummary.csv</code> &amp; <code>cleaned_sales_invoices.csv</code></div>
+</div>
+<div class="slide-body">
+<div class="grid-4">
+<div class="card card-emerald">
+<div class="kpi-label">Retail Net Sales</div>
+<div class="kpi-value c-emerald">901,987 <span class="kpi-unit">EGP</span></div>
+<div class="kpi-note">Exact: 901,986.51 EGP</div>
+</div>
+<div class="card card-cyan">
+<div class="kpi-label">Retail Net Profit</div>
+<div class="kpi-value c-cyan">192,534 <span class="kpi-unit">EGP</span></div>
+<div class="kpi-note">Net Margin: <strong>21.35%</strong></div>
+</div>
+<div class="card">
+<div class="kpi-label">Ticket Mean vs. Median</div>
+<div class="kpi-value">167.1 <span class="kpi-unit">EGP</span></div>
+<div class="kpi-note">Median: <strong>100.0 EGP</strong> · 56.7% 1-item</div>
+</div>
+<div class="card card-amber">
+<div class="kpi-label">Return Rate</div>
+<div class="kpi-value c-amber">1.50%</div>
+<div class="kpi-note">-13,779.78 EGP across 127 returns</div>
+</div>
+</div>
+<div class="card flex-1 card-center">
+<div class="kpi-label">Book-to-Net Retail Reconciliation Waterfall (EGP)</div>
+<div class="chart-box">
+<svg aria-label="Financial Reconciliation Waterfall Chart" class="viz" viewbox="0 0 1400 320">
+<!-- Gridlines -->
+<line stroke="var(--border-axis)" stroke-width="1" x1="80" x2="1360" y1="250" y2="250"></line>
+<line stroke="var(--border-grid)" stroke-dasharray="4 4" x1="80" x2="1360" y1="150" y2="150"></line>
+<line stroke="var(--border-grid)" stroke-dasharray="4 4" x1="80" x2="1360" y1="50" y2="50"></line>
+<!-- Scale: 1,000,000 EGP = 200px (y=50 to y=250) -> 0.0002 px/EGP -->
+<!-- 1. Gross Book Sales: 978,248.29 -> h=195.6, y=54.4 -->
+<rect class="waterfall-bar" fill="var(--accent-cyan)" height="196" opacity="0.88" rx="6" style="--bar-delay: 0ms;" width="160" x="130" y="54"></rect>
+<text fill="var(--text-main)" font-size="16" font-weight="700" text-anchor="middle" x="210" y="42">978,248</text>
+<text fill="var(--text-secondary)" font-size="14" font-weight="600" text-anchor="middle" x="210" y="276">Gross Book Sales</text>
+<text fill="var(--text-muted)" font-size="13" text-anchor="middle" x="210" y="295">5,505 invoices</text>
+<!-- 2. Non-Retail Excluded: -62,482 -> top=54, h=12.5 -->
+<rect class="waterfall-bar wf-neg" fill="var(--accent-rose)" height="16" rx="4" style="--bar-delay: 80ms;" width="160" x="390" y="54"></rect>
+<text fill="var(--accent-rose)" font-size="16" font-weight="700" text-anchor="middle" x="470" y="42">-62,482</text>
+<text fill="var(--text-secondary)" font-size="14" font-weight="600" text-anchor="middle" x="470" y="276">Non-Retail Excluded</text>
+<text fill="var(--text-muted)" font-size="13" text-anchor="middle" x="470" y="295">24 internal invoices</text>
+<!-- 3. Retail Gross Sales: 915,766.29 -> h=183.1, y=66.9 -->
+<rect class="waterfall-bar" fill="var(--accent-neutral)" height="183" opacity="0.85" rx="6" style="--bar-delay: 160ms;" width="160" x="650" y="67"></rect>
+<text fill="var(--text-main)" font-size="16" font-weight="700" text-anchor="middle" x="730" y="55">915,766</text>
+<text fill="var(--text-secondary)" font-size="14" font-weight="600" text-anchor="middle" x="730" y="276">Retail Gross Sales</text>
+<text fill="var(--text-muted)" font-size="13" text-anchor="middle" x="730" y="295">5,481 retail invoices</text>
+<!-- 4. Sales Returns: -13,779.78 -> top=67, h=6 (visible min) -->
+<rect class="waterfall-bar wf-neg" fill="var(--accent-amber)" height="8" rx="3" style="--bar-delay: 240ms;" width="160" x="910" y="67"></rect>
+<text fill="var(--accent-amber)" font-size="16" font-weight="700" text-anchor="middle" x="990" y="55">-13,780</text>
+<text fill="var(--text-secondary)" font-size="14" font-weight="600" text-anchor="middle" x="990" y="276">Sales Returns</text>
+<text fill="var(--text-muted)" font-size="13" text-anchor="middle" x="990" y="295">127 return notes (1.50%)</text>
+<!-- 5. Retail Net Sales: 901,986.51 -> h=180.4, y=69.6 -->
+<rect class="waterfall-bar" fill="var(--accent-emerald)" height="180" rx="6" style="--bar-delay: 320ms;" width="160" x="1170" y="70"></rect>
+<text fill="var(--accent-emerald)" font-size="17" font-weight="800" text-anchor="middle" x="1250" y="58">901,987</text>
+<text fill="var(--text-main)" font-size="14" font-weight="700" text-anchor="middle" x="1250" y="276">Retail Net Sales</text>
+<text fill="var(--accent-emerald)" font-size="13" text-anchor="middle" x="1250" y="295">Net Profit: 192,534 (21.35%)</text>
+</svg>
+</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 11: MONTHLY REVENUE & DECLINE DIAGNOSIS -->
+<section class="slide" data-notes="CRITICAL CORRECTION: Previously the deck confused avg_unit_price (72.9 -&gt; 73.7) with avg_ticket (179.1 -&gt; 132.6). Present the true decomposition: Net sales fell 74.8% (Dec -&gt; Aug) because daily traffic fell 65.1% AND avg ticket fell 25.9% (fewer units per basket: 2.46 -&gt; 1.80), while avg unit price stayed flat (~73 EGP)." data-title="Monthly Trend &amp; Decline Diagnosis">
+<div class="slide-header">
+<div>
+<div class="section-tag">08 · Decline Diagnosis (Traffic × Ticket)</div>
+<h2 class="slide-title">Why Revenue Fell 74.8% (Dec 2025 – Aug 2026)</h2>
+</div>
+<div class="slide-subtitle">Full-month comparison excluding partial Nov (3d) &amp; Sep (14d)</div>
+</div>
+<div class="slide-body">
+<div class="split-60-40 flex-1">
+<div class="card">
+<div class="kpi-label">Monthly Retail Net Sales (EGP) · Source: vw_KpiMonthly.csv</div>
+<div class="chart-box mt-sm">
+<svg aria-label="Monthly Net Sales Bar Chart" class="viz" viewbox="0 0 820 380">
+<!-- Baseline y=320, max 165,000 -> height 270px -->
+<line stroke="var(--border-axis)" x1="50" x2="800" y1="320" y2="320"></line>
+<line stroke="var(--border-grid)" stroke-dasharray="4 4" x1="50" x2="800" y1="185" y2="185"></line>
+<line stroke="var(--border-grid)" stroke-dasharray="4 4" x1="50" x2="800" y1="50" y2="50"></line>
+<text fill="var(--text-muted)" font-size="13" text-anchor="end" x="42" y="324">0</text>
+<text fill="var(--text-muted)" font-size="13" text-anchor="end" x="42" y="189">80k</text>
+<text fill="var(--text-muted)" font-size="13" text-anchor="end" x="42" y="54">160k</text>
+<!-- Bars injected by JS for exact precision -->
+<g id="monthly-bars"></g>
+</svg>
+</div>
+<div class="chart-legend">
+<span class="c-amber">Amber bars</span> denote partial boundary months (Nov 2025: 3 days; Sep 2026: 14 days).
+              </div>
+</div>
+<div class="col-stack">
+<div class="card card-rose">
+<div class="kpi-label c-rose">Exact Sales Decomposition (Dec → Aug)</div>
+<table class="data-table">
+<thead><tr><th>Metric</th><th class="num">Dec 25</th><th class="num">Aug 26</th><th class="num">Change</th></tr></thead>
+<tbody>
+<tr><td>Net Sales (EGP)</td><td class="num">159,603</td><td class="num">40,288</td><td class="num c-rose">-74.8%</td></tr>
+<tr><td>Invoices / Day</td><td class="num">29.3</td><td class="num">10.2</td><td class="num c-rose">-65.1%</td></tr>
+<tr><td>Avg Ticket (EGP)</td><td class="num">179.05</td><td class="num">132.60</td><td class="num c-rose">-25.9%</td></tr>
+<tr><td>Units / Invoice</td><td class="num">2.46</td><td class="num">1.80</td><td class="num c-amber">-26.8%</td></tr>
+<tr><td>Avg Unit Price (EGP)</td><td class="num">72.9</td><td class="num">73.7</td><td class="num c-emerald">+1.1%</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card card-cyan">
+<div class="kpi-label c-cyan">Diagnostic Verdict</div>
+<p class="body-prose">
+                  Unit price tolerance held steady (~73 EGP), proving <strong>prices were not the problem</strong>. Customers stopped coming (-65.1% daily invoices) and bought fewer items per visit (2.46 → 1.80 units).
+                </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 12: STOCK AVAILABILITY & RESTOCK LIFT -->
+<section class="slide" data-notes="Present the evidence consistent with a stock availability problem: purchases dropped from 2,865 units in Dec to 3 units in Aug; in-stock SKU availability fell from 97.9% to 62.9%; and the 3 major 2026 restock shipments produced +107.9%, +68.0%, and +131.9% 45-day sales lift." data-title="Restocking &amp; Availability Root Cause">
+<div class="slide-header">
+<div>
+<div class="section-tag">09 · Root Cause Evidence</div>
+<h2 class="slide-title">Purchasing Halt → Stockouts → Restock Lift</h2>
+</div>
+<div class="slide-subtitle">Source: <code>vw_StockAvailabilityMonthly.csv</code> &amp; <code>12_stock_availability_and_restock_lift.sql</code></div>
+</div>
+<div class="slide-body">
+<div class="grid-2 flex-1">
+<div class="card card-amber">
+<div class="kpi-label c-amber">Catalogue In-Stock Availability (%)</div>
+<div class="chart-box mt-sm">
+<svg aria-label="Stock Availability Trend" class="viz" viewbox="0 0 680 310">
+<line stroke="var(--border-axis)" x1="45" x2="660" y1="260" y2="260"></line>
+<line stroke="var(--border-grid)" stroke-dasharray="4 4" x1="45" x2="660" y1="50" y2="50"></line>
+<text fill="var(--text-muted)" font-size="13" text-anchor="end" x="38" y="264">50%</text>
+<text fill="var(--text-muted)" font-size="13" text-anchor="end" x="38" y="54">100%</text>
+<g id="avail-line"></g>
+</svg>
+</div>
+<div class="kpi-note">Monthly purchased units fell from <strong>2,865</strong> (Dec 2025) to <strong>3 units</strong> (Aug 2026). Out/negative SKUs rose from 21 to <strong>528</strong>.</div>
+</div>
+<div class="card card-emerald">
+<div class="kpi-label c-emerald">45-Day Pre vs. Post Restock Sales Lift (Major Shipments ≥20 SKUs)</div>
+<table class="data-table mt-sm">
+<thead><tr><th>Restock Date</th><th class="num">SKUs</th><th class="num">Pre-45d (EGP)</th><th class="num">Post-45d (EGP)</th><th class="num">Sales Lift</th></tr></thead>
+<tbody>
+<tr><td>2026-02-26 (Inv #26)</td><td class="num">75</td><td class="num">12,228</td><td class="num">25,425</td><td class="num c-emerald">+107.9%</td></tr>
+<tr><td>2026-03-19 (Inv #28)</td><td class="num">90</td><td class="num">14,905</td><td class="num">25,034</td><td class="num c-emerald">+68.0%</td></tr>
+<tr><td>2026-04-25 (Inv #30)</td><td class="num">143</td><td class="num">13,674</td><td class="num">31,713</td><td class="num c-emerald">+131.9%</td></tr>
+</tbody>
+</table>
+<div class="callout-footer">
+<strong>Controlled Evidence:</strong> Whenever depleted SKUs were restocked in 2026, their 45-day sales surged by <strong>+68% to +132%</strong> even while overall store traffic was declining—consistent with supply availability as the primary driver.
+              </div>
+</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 13: CATEGORY & ABC PARETO -->
+<section class="slide" data-notes="Present the exact verified category breakdown (all 7 categories including Uncategorized) and the true ABC concentration: 523 Class A SKUs (42.4% of 1,234 sold SKUs) generate 79.94% of revenue; Top 20% (247 SKUs) generate 58.53%." data-title="Category Margins &amp; ABC Pareto">
+<div class="slide-header">
+<div>
+<div class="section-tag">10 · Product &amp; Category Performance</div>
+<h2 class="slide-title">Category Profitability &amp; ABC Concentration</h2>
+</div>
+<div class="slide-subtitle">Source: <code>vw_KpiByCategory.csv</code> &amp; <code>vw_ProductPerformance.csv</code></div>
+</div>
+<div class="slide-body">
+<div class="split-60-40 flex-1">
+<div class="card">
+<div class="kpi-label">Net Revenue, Margin &amp; Share by Department (7 Categories)</div>
+<table class="data-table mt-sm">
+<thead><tr><th>Category</th><th class="num">Net Rev (EGP)</th><th class="num">Rev Share</th><th class="num">Net Margin</th></tr></thead>
+<tbody>
+<tr><td><strong>Uncategorized</strong> (residual)</td><td class="num">245,856</td><td class="num">27.26%</td><td class="num">20.59%</td></tr>
+<tr><td><strong>Makeup &amp; Cosmetics</strong></td><td class="num">176,108</td><td class="num">19.52%</td><td class="num c-emerald">25.76%</td></tr>
+<tr><td><strong>Fragrances &amp; Deodorants</strong></td><td class="num">144,167</td><td class="num">15.98%</td><td class="num">17.23%</td></tr>
+<tr><td><strong>Haircare</strong></td><td class="num">140,113</td><td class="num">15.53%</td><td class="num">17.71%</td></tr>
+<tr><td><strong>Skincare &amp; Body</strong></td><td class="num">116,464</td><td class="num">12.91%</td><td class="num">19.59%</td></tr>
+<tr><td><strong>Accessories &amp; Tools</strong></td><td class="num">63,035</td><td class="num">6.99%</td><td class="num c-emerald">31.80%</td></tr>
+<tr><td><strong>Nail Care</strong></td><td class="num">16,243</td><td class="num">1.80%</td><td class="num c-emerald">24.87%</td></tr>
+</tbody>
+</table>
+</div>
+<div class="col-stack">
+<div class="card card-cyan">
+<div class="kpi-label c-cyan">ABC Pareto (1,234 Sold SKUs)</div>
+<table class="data-table">
+<thead><tr><th>Class</th><th class="num">SKUs</th><th class="num">Net Rev</th><th class="num">Share</th></tr></thead>
+<tbody>
+<tr><td><span class="badge badge-emerald">Class A</span> (≤80%)</td><td class="num">523</td><td class="num">721,077</td><td class="num">79.94%</td></tr>
+<tr><td><span class="badge">Class B</span> (80–95%)</td><td class="num">380</td><td class="num">135,770</td><td class="num">15.05%</td></tr>
+<tr><td><span class="badge badge-amber">Class C</span> (&gt;95%)</td><td class="num">325</td><td class="num">45,139</td><td class="num">5.00%</td></tr>
+</tbody>
+</table>
+<div class="kpi-note">+ 6 zero-net-revenue SKUs. Top 20% (<strong>247 SKUs</strong>) = <strong>58.53%</strong> of revenue (42/80 curve, broader than strict 20/80).</div>
+</div>
+<div class="card card-emerald">
+<div class="kpi-label c-emerald">Margin Leaders</div>
+<div class="kpi-note mt-0"><strong>Accessories &amp; Tools</strong> leads at <strong>31.80%</strong> margin, followed by <strong>Makeup</strong> (25.76%) and <strong>Nail Care</strong> (24.87%).</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 14: INVENTORY HEALTH & CAPITAL LOCKUP -->
+<section class="slide" data-notes="Show the exact inventory valuation from vw_InventoryHealth.csv: 896 positive-stock SKUs hold 336,052.21 EGP at cost. Only 14.7% (49,282 EGP) is Healthy; 158,851 EGP is in Never Sold + No Sales 90d, and 127,919 EGP is in Overstock + Slow." data-title="Inventory Health &amp; Capital Lockup">
+<div class="slide-header">
+<div>
+<div class="section-tag">11 · Inventory Health</div>
+<h2 class="slide-title">336,052 EGP Stock Valuation &amp; Capital Lockup</h2>
+</div>
+<div class="slide-subtitle">Source: <code>vw_InventoryHealth.csv</code> (896 positive-stock SKUs)</div>
+</div>
+<div class="slide-body">
+<div class="grid-4">
+<div class="card card-rose">
+<div class="kpi-label c-rose">Never Sold</div>
+<div class="kpi-value c-rose">81,159 <span class="kpi-unit">EGP</span></div>
+<div class="kpi-note">148 SKUs · 897 units sitting untouched</div>
+</div>
+<div class="card card-rose">
+<div class="kpi-label c-rose">No Sales in 90d</div>
+<div class="kpi-value c-rose">77,692 <span class="kpi-unit">EGP</span></div>
+<div class="kpi-note">272 SKUs · 1,142 units stalled</div>
+</div>
+<div class="card card-amber">
+<div class="kpi-label c-amber">Overstock &amp; Slow</div>
+<div class="kpi-value c-amber">127,919 <span class="kpi-unit">EGP</span></div>
+<div class="kpi-note">203 SKUs (125 Overstock + 78 Slow)</div>
+</div>
+<div class="card card-emerald">
+<div class="kpi-label c-emerald">Healthy Stock</div>
+<div class="kpi-value c-emerald">49,282 <span class="kpi-unit">EGP</span></div>
+<div class="kpi-note">273 SKUs · Only <strong>14.7%</strong> of stock value</div>
+</div>
+</div>
+<div class="card flex-1 card-center">
+<div class="kpi-label">Positive-Stock Capital Distribution (Total: 336,052.21 EGP) + Stockout Exposure</div>
+<div class="stack-bar">
+<div class="stack-seg seg-never" title="Never Sold">24.2% Never Sold</div>
+<div class="stack-seg seg-no90" title="No Sales 90d">23.1% No 90d</div>
+<div class="stack-seg seg-over" title="Overstock">27.5% Overstock</div>
+<div class="stack-seg seg-slow" title="Slow">10.5% Slow</div>
+<div class="stack-seg seg-healthy" title="Healthy">14.7%</div>
+</div>
+<div class="grid-2 mt-md">
+<div class="kpi-note mt-0"><strong>Stagnant Capital (Never Sold + 90d Inactive):</strong> 420 SKUs holding <strong>158,851 EGP</strong> (47.3% of positive inventory value).</div>
+<div class="kpi-note mt-0"><strong>Stockout Deficit:</strong> 457 SKUs at zero stock + 84 SKUs negative (-13,801 EGP), yielding net catalog value of <strong>322,251 EGP</strong>.</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 15: TEMPORAL PATTERNS (HOURLY & WEEKDAY) -->
+<section class="slide" data-notes="Present exact hourly and weekday metrics: 68.59% of retail sales occur between 18:00 and 23:59 (peak at 22:00 with 15.58%). Friday is #1 at 4,038.95 EGP/day, Wednesday #2 at 3,772.50 EGP/day, Saturday #3 at 3,384.80 EGP/day." data-title="Peak Hours &amp; Weekday Patterns">
+<div class="slide-header">
+<div>
+<div class="section-tag">12 · Temporal &amp; Operational Patterns</div>
+<h2 class="slide-title">Evening Peak (18:00–23:59) &amp; Top Trading Days</h2>
+</div>
+<div class="slide-subtitle">Source: <code>cleaned_sales_invoices.csv</code> &amp; <code>vw_SalesByWeekday.csv</code></div>
+</div>
+<div class="slide-body">
+<div class="grid-2 flex-1">
+<div class="card card-cyan">
+<div class="kpi-label c-cyan">Hourly Retail Revenue Share (%)</div>
+<div class="chart-box mt-sm">
+<svg aria-label="Hourly Retail Sales Share" class="viz" viewbox="0 0 680 300">
+<line stroke="var(--border-axis)" x1="36" x2="660" y1="255" y2="255"></line>
+<g id="hourly-bars"></g>
+</svg>
+</div>
+<div class="kpi-note"><strong>68.59%</strong> of retail revenue occurs between <strong>6:00 PM and 11:59 PM</strong> (peak hour 22:00 at 15.58%). Hours before 14:00 contribute 14.65% (mostly midnight–2 AM spillover).</div>
+</div>
+<div class="card card-emerald">
+<div class="kpi-label c-emerald">Weekday Performance (Net Sales / Trading Day)</div>
+<table class="data-table mt-sm">
+<thead><tr><th>Day</th><th class="num">Invoices</th><th class="num">Net Sales (EGP)</th><th class="num">Sales / Day</th></tr></thead>
+<tbody>
+<tr><td><strong>Friday</strong></td><td class="num">956</td><td class="num">169,636</td><td class="num c-emerald">4,038.95</td></tr>
+<tr><td><strong>Wednesday</strong></td><td class="num">754</td><td class="num">154,673</td><td class="num c-emerald">3,772.50</td></tr>
+<tr><td><strong>Saturday</strong></td><td class="num">832</td><td class="num">142,162</td><td class="num c-cyan">3,384.80</td></tr>
+<tr><td>Tuesday</td><td class="num">726</td><td class="num">119,293</td><td class="num">2,909.60</td></tr>
+<tr><td>Thursday</td><td class="num">890</td><td class="num">116,815</td><td class="num">2,849.15</td></tr>
+<tr><td>Sunday</td><td class="num">680</td><td class="num">105,574</td><td class="num">2,574.98</td></tr>
+<tr><td>Monday</td><td class="num">643</td><td class="num">93,833</td><td class="num c-rose">2,288.62</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 16: TABLEAU DASHBOARDS SHOWCASE -->
+<section class="slide" data-notes="Interactive showcase of all 4 Tableau dashboards from Glossy_For_Her.twb. Click any tab to switch dashboards or click the image to zoom in." data-title="Tableau BI Dashboards">
+<div class="slide-header">
+<div>
+<div class="section-tag">13 · Interactive BI Dashboards</div>
+<h2 class="slide-title">Tableau Executive Suite (4 Dashboards)</h2>
+</div>
+<div class="tab-bar" role="tablist">
+<button class="tab-btn active" data-tab="tb-1">01 · Sales</button>
+<button class="tab-btn" data-tab="tb-2">02 · Pareto</button>
+<button class="tab-btn" data-tab="tb-3">03 · Peak Hours</button>
+<button class="tab-btn" data-tab="tb-4">04 · Inventory</button>
+</div>
+</div>
+<div class="slide-body">
+<div class="tab-panel active" id="tb-1">
+<div class="shot-frame flex-1" data-zoom="tableau_01_sales_performance.png">
+<img alt="Tableau Sales Performance Dashboard" src="tableau_01_sales_performance.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+<div class="kpi-note mt-0"><strong>Sales Performance:</strong> Tracks the -74.8% monthly net sales drop (Dec → Aug), flat ~73 EGP unit price, and -65.1% daily invoice decline.</div>
+</div>
+<div class="tab-panel" id="tb-2">
+<div class="shot-frame flex-1" data-zoom="tableau_02_product_pareto.png">
+<img alt="Tableau Product Pareto Dashboard" src="tableau_02_product_pareto.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+<div class="kpi-note mt-0"><strong>Product Pareto &amp; Categories:</strong> 523 Class A SKUs drive 79.94% of net revenue; Accessories (31.80%) and Makeup (25.76%) lead net margins.</div>
+</div>
+<div class="tab-panel" id="tb-3">
+<div class="shot-frame flex-1" data-zoom="tableau_03_hourly_patterns.png">
+<img alt="Tableau Hourly Patterns Dashboard" src="tableau_03_hourly_patterns.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+<div class="kpi-note mt-0"><strong>Hourly &amp; Weekday Matrix:</strong> 68.59% of retail sales occur 18:00–23:59; Friday (4,039 EGP/day) and Wednesday (3,773 EGP/day) lead.</div>
+</div>
+<div class="tab-panel" id="tb-4">
+<div class="shot-frame flex-1" data-zoom="tableau_04_inventory_health.png">
+<img alt="Tableau Inventory Health Dashboard" src="tableau_04_inventory_health.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+<div class="kpi-note mt-0"><strong>Inventory Health:</strong> 158,851 EGP locked in Never-Sold &amp; 90d-inactive SKUs while 457 SKUs sit at zero stock and 84 show negative balances.</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 17: POWER BI DASHBOARDS SHOWCASE -->
+<section class="slide" data-notes="Interactive showcase of the Power BI Executive Suite (Cosmetics_Store_BI_Dashboard V2): Executive Overview, Product Performance &amp; Profitability, Customers &amp; Sales Patterns, Inventory &amp; Returns, and the Star Schema Data Model." data-title="Power BI Dashboards">
+<div class="slide-header">
+<div>
+<div class="section-tag">13B · Interactive BI Dashboards</div>
+<h2 class="slide-title">Power BI Executive Suite (4 Pages &amp; Model)</h2>
+</div>
+<div class="tab-bar" role="tablist">
+<button class="tab-btn active" data-tab="pbi-1">01 · Executive</button>
+<button class="tab-btn" data-tab="pbi-2">02 · Products</button>
+<button class="tab-btn" data-tab="pbi-3">03 · Customers</button>
+<button class="tab-btn" data-tab="pbi-4">04 · Inventory</button>
+<button class="tab-btn" data-tab="pbi-5">05 · Data Model</button>
+</div>
+</div>
+<div class="slide-body">
+<div class="tab-panel active" id="pbi-1">
+<div class="shot-frame flex-1" data-zoom="v3img/photo_2026-11-27_20-41-06.png">
+<img alt="Power BI Executive Overview Dashboard" src="v3img/photo_2026-11-27_20-41-06.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+<div class="kpi-note mt-0"><strong>Executive Overview:</strong> Book-level Net Sales (964K EGP), Net Profit (195.57K EGP), monthly sales vs. profit trend, category treemap, top 10 products, and payment split (88.34% cash).</div>
+</div>
+<div class="tab-panel" id="pbi-2">
+<div class="shot-frame flex-1" data-zoom="v3img/photo_2026-11-27_20-41-33.png">
+<img alt="Power BI Product Performance &amp; Profitability Dashboard" src="v3img/photo_2026-11-27_20-41-33.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+<div class="kpi-note mt-0"><strong>Product Performance &amp; Profitability:</strong> Dynamic metric selector (Net Sales, Profit, Discounts, Returns), category profitability scatter matrix, and SKU-level margin table.</div>
+</div>
+<div class="tab-panel" id="pbi-3">
+<div class="shot-frame flex-1" data-zoom="v3img/photo_2026-11-27_20-41-40.png">
+<img alt="Power BI Customers &amp; Sales Patterns Dashboard" src="v3img/photo_2026-11-27_20-41-40.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+<div class="kpi-note mt-0"><strong>Customers &amp; Sales Patterns:</strong> Monthly returns &amp; return rate (1.41% book), account classification breakdown, and weekday × month invoice heatmap (5,505 invoices).</div>
+</div>
+<div class="tab-panel" id="pbi-4">
+<div class="shot-frame flex-1" data-zoom="v3img/photo_2026-11-27_20-41-44.png">
+<img alt="Power BI Inventory &amp; Returns Dashboard" src="v3img/photo_2026-11-27_20-41-44.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+<div class="kpi-note mt-0"><strong>Inventory &amp; Returns:</strong> Tracks 13.78K EGP in total returns by SKU and category alongside monthly return-rate spikes.</div>
+</div>
+<div class="tab-panel" id="pbi-5">
+<div class="shot-frame flex-1" data-zoom="v3img/photo_2026-11-27_20-42-32.png">
+<img alt="Power BI Star Schema Data Model" src="v3img/photo_2026-11-27_20-42-32.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+<div class="kpi-note mt-0"><strong>Star Schema Data Model:</strong> Connects <code>Dim_Accounts</code>, <code>Dim_Products</code>, and <code>Dim_Date</code> to <code>Fact_Sales_Invoices</code>, <code>Fact_Sales_Items</code>, <code>Fact_Returns_Invoices</code>, and <code>Fact_Returns_Items</code> with DAX <code>_Measures</code>.</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 18: EXCEL DASHBOARD SHOWCASE -->
+<section class="slide" data-notes="Interactive showcase of the 5-sheet Excel Executive Dashboard: Executive Overview, Sales Patterns, Products, Customers, and Inventory &amp; Returns." data-title="Excel Executive Dashboard">
+<div class="slide-header">
+<div>
+<div class="section-tag">13C · Interactive BI Dashboards</div>
+<h2 class="slide-title">Excel Executive Dashboard (5 Sheets)</h2>
+</div>
+<div class="tab-bar" role="tablist">
+<button class="tab-btn active" data-tab="xl-1">01 · Executive</button>
+<button class="tab-btn" data-tab="xl-2">02 · Sales Patterns</button>
+<button class="tab-btn" data-tab="xl-3">03 · Products</button>
+<button class="tab-btn" data-tab="xl-4">04 · Customers</button>
+<button class="tab-btn" data-tab="xl-5">05 · Inventory</button>
+</div>
+</div>
+<div class="slide-body">
+<div class="tab-panel active" id="xl-1">
+<div class="shot-frame flex-1" data-zoom="v3img/photo_2026-11-27_20-42-02.png">
+<img alt="Excel Executive Overview Sheet" src="v3img/photo_2026-11-27_20-42-02.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+<div class="kpi-note mt-0"><strong>Executive Overview:</strong> Pivot-driven KPIs (978,248 EGP Gross Sales, 964,468 EGP Net Sales, 198,590 EGP Gross Profit, 5,505 Invoices) with interactive slicers.</div>
+</div>
+<div class="tab-panel" id="xl-2">
+<div class="shot-frame flex-1" data-zoom="v3img/photo_2026-11-27_20-41-58.png">
+<img alt="Excel Sales Patterns Sheet" src="v3img/photo_2026-11-27_20-41-58.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+<div class="kpi-note mt-0"><strong>Sales Patterns:</strong> Day × Hour invoice heatmap highlighting the 20:00–23:00 evening surge, AOV by weekday, and payment method split.</div>
+</div>
+<div class="tab-panel" id="xl-3">
+<div class="shot-frame flex-1" data-zoom="v3img/photo_2026-11-27_20-41-48.png">
+<img alt="Excel Products Sheet" src="v3img/photo_2026-11-27_20-41-48.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+<div class="kpi-note mt-0"><strong>Products Overview:</strong> Gross Sales to Gross Profit waterfall (978,248 → 198,590 EGP), category sales vs. margin, and Top 10 products by profit &amp; sales.</div>
+</div>
+<div class="tab-panel" id="xl-4">
+<div class="shot-frame flex-1" data-zoom="v3img/photo_2026-11-27_20-41-51.png">
+<img alt="Excel Customers Sheet" src="v3img/photo_2026-11-27_20-41-51.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+<div class="kpi-note mt-0"><strong>Customers Overview:</strong> Sales by customer segment, Top 10 accounts by spend, AOV by segment, and invoice value distribution buckets.</div>
+</div>
+<div class="tab-panel" id="xl-5">
+<div class="shot-frame flex-1" data-zoom="v3img/photo_2026-11-27_20-41-55.png">
+<img alt="Excel Inventory &amp; Returns Sheet" src="v3img/photo_2026-11-27_20-41-55.png"/>
+<span class="zoom-hint">Click to zoom</span>
+</div>
+<div class="kpi-note mt-0"><strong>Inventory &amp; Returns:</strong> Net Inventory Value (322,251 EGP = 336,052 positive - 13,801 negative), 84 negative-stock SKUs, 81,159 EGP dead stock, and top returned SKUs.</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 17: BUSINESS INSIGHTS (FACTS VS INTERPRETATION) -->
+<section class="slide" data-notes="Play the 5-minute project walkthrough video. It covers instructors and team, then the results, the dashboards and the recommendations. Keep project_video.mp4 in the same folder as this file." data-title="Project Walkthrough Video">
+<div class="slide-header">
+<div>
+<div class="section-tag">13E · Project Video</div>
+<h2 class="slide-title">Project Walkthrough (4:54)</h2>
+</div>
+<div class="slide-subtitle">File: <code>project_video.mp4</code> — keep it beside this deck file</div>
+</div>
+<div class="slide-body">
+<div class="video-wrap">
+<video controls preload="metadata" playsinline poster="" src="project_video.mp4">
+Your browser cannot play this file. Open <code>project_video.mp4</code> from the same folder.
+</video>
+</div>
+</div>
+</section>
+<section class="slide" data-notes="Clearly distinguish observed facts from analytical interpretation and decision guardrails for the evaluation committee." data-title="Synthesized Business Insights">
+<div class="slide-header">
+<div>
+<div class="section-tag">14 · Business Insights</div>
+<h2 class="slide-title">Findings vs. Analytical Interpretation</h2>
+</div>
+<div class="slide-subtitle">Separating verified facts from strategic conclusions</div>
+</div>
+<div class="slide-body">
+<div class="grid-3 flex-1">
+<div class="card card-cyan">
+<div class="kpi-label c-cyan">1. Observed Facts (Data)</div>
+<ul class="clean-list">
+<li>Net sales fell <strong>-74.8%</strong> (Dec → Aug) via <strong>-65.1%</strong> traffic &amp; <strong>-25.9%</strong> ticket, while unit price stayed ~73 EGP.</li>
+<li>Purchases fell from 2,865 units (Dec) to 3 (Aug); availability fell from 97.9% to 62.9%.</li>
+<li>3 restocks lifted SKU sales +68% to +132% over 45 days.</li>
+<li>47.3% of stock value (158.9K EGP) has zero sales in 90+ days.</li>
+</ul>
+</div>
+<div class="card card-emerald">
+<div class="kpi-label c-emerald">2. Analytical Interpretation</div>
+<ul class="clean-list emerald">
+<li>The store suffered a <strong>working-capital &amp; assortment trap</strong>, not a pricing rejection.</li>
+<li>Cash tied up in slow/dead SKUs prevented restocking Class A items, shrinking basket depth (2.46 → 1.80 units) and driving repeat walk-ins away.</li>
+<li>98.83% anonymous walk-ins meant the store had no CRM channel to notify customers when stock returned.</li>
+</ul>
+</div>
+<div class="card card-rose">
+<div class="kpi-label c-rose">3. Strategic Guardrail</div>
+<ul class="clean-list rose">
+<li><strong>Do NOT run blanket price cuts:</strong> Cutting prices across the board would compress the 21.35% net margin without fixing empty shelves.</li>
+<li><strong>Targeted markdowns only:</strong> Restrict discounts strictly to the 420 stagnant/dead-stock SKUs (158.9K EGP) to convert shelf dust back into cash.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 18: RECOMMENDATIONS & ROADMAP -->
+<section class="slide" data-notes="Present 4 concrete, prioritized recommendations directly backed by our SQL and Tableau findings." data-title="Actionable Recommendations">
+<div class="slide-header">
+<div>
+<div class="section-tag">15 · Recommendations</div>
+<h2 class="slide-title">Prioritized Action Plan for Store Recovery</h2>
+</div>
+<div class="slide-subtitle">Sequenced by cash-flow impact and operational feasibility</div>
+</div>
+<div class="slide-body">
+<div class="grid-2 flex-1">
+<div class="card card-emerald">
+<div class="kpi-label c-emerald">Priority 1 · Liquidate Stagnant Stock</div>
+<h3 class="card-title-sm">Unlock 158,851 EGP from 420 Inactive SKUs</h3>
+<p class="kpi-note mt-0">Bundle 148 Never-Sold (81.2K EGP) and 272 90d-inactive SKUs (77.7K EGP) with fast-moving Makeup/Accessories or run clearance tiers to fund restocking.</p>
+</div>
+<div class="card card-cyan">
+<div class="kpi-label c-cyan">Priority 2 · Protect Class A Availability</div>
+<h3 class="card-title-sm">Reorder Automation for Top 523 SKUs</h3>
+<p class="kpi-note mt-0">Set minimum stock alerts on the 523 Class A SKUs (79.94% of revenue) and audit the 457 zero-stock items so core assortments stay above 90% availability.</p>
+</div>
+<div class="card card-amber">
+<div class="kpi-label c-amber">Priority 3 · Fix POS &amp; Capture Customers</div>
+<h3 class="card-title-sm">Enforce Entry Order &amp; Phone/CRM Capture</h3>
+<p class="kpi-note mt-0">Require purchase entry before sales (eliminating 84 negative-stock SKUs), separate internal accounts from POS sales, and capture phone numbers on walk-in receipts.</p>
+</div>
+<div class="card">
+<div class="kpi-label">Priority 4 · Align Hours &amp; Staffing</div>
+<h3 class="card-title-sm">Focus Shifts on 18:00–23:59 &amp; Fri/Wed/Sat</h3>
+<p class="kpi-note mt-0">Concentrate top sales staff and evening promotions in the 18:00–23:59 window (68.59% of revenue) and trim low-yield morning overhead.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 19: CHALLENGES & LIMITATIONS -->
+<section class="slide" data-notes="Be transparent with the evaluation committee about dataset limitations and technical challenges we documented rather than hiding." data-title="Challenges &amp; Limitations">
+<div class="slide-header">
+<div>
+<div class="section-tag">16 · Challenges &amp; Limitations</div>
+<h2 class="slide-title">Methodological Scope &amp; Dataset Limitations</h2>
+</div>
+<div class="slide-subtitle">Full analytical transparency for technical review</div>
+</div>
+<div class="slide-body">
+<div class="grid-2 flex-1">
+<div class="card card-amber">
+<div class="kpi-label c-amber">Data &amp; System Limitations</div>
+<ul class="clean-list amber">
+<li><strong>Residual Uncategorized SKUs:</strong> 412 of 1,437 SKUs (28.67%, 27.26% of revenue) lack clear keywords in Arabic names and remain <code>Uncategorized</code>.</li>
+<li><strong>Walk-In Anonymity:</strong> 98.83% of retail invoices lack customer IDs; RFM segmentation (<code>06_customer_segmentation_rfm.sql</code>) covers only 13 named accounts.</li>
+<li><strong>Audit Gaps:</strong> 4 returns lack original invoice references; 26 invoice numbers are missing in sequence (1–5,531).</li>
+<li><strong>Partial Boundary Months:</strong> Nov 2025 (3 days) and Sep 2026 (14 days) cannot be compared 1:1 with full months.</li>
+</ul>
+</div>
+<div class="card card-cyan">
+<div class="kpi-label c-cyan">Technical Challenges Solved</div>
+<ul class="clean-list">
+<li><strong>No Historical Stock Snapshots:</strong> Current <code>total_qty</code> is a point-in-time balance; monthly availability was reconstructed via cumulative purchase/sale movements.</li>
+<li><strong>Missing Line-Level COGS:</strong> Solved via <code>(line_final - profit) / qty</code> rather than using mutable catalog purchase prices.</li>
+<li><strong>Scope Discipline:</strong> Analysis is descriptive and diagnostic (SQL + Python + Tableau); no predictive ML model was claimed or trained given the 10-month span.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<!-- SLIDE 20: CONCLUSION & FUTURE WORK -->
+<section class="slide" data-notes="Wrap up with the core takeaway and next-phase roadmap. Open the floor for committee Q&amp;A." data-title="Conclusion &amp; Future Improvements">
+<div class="slide-header">
+<div>
+<div class="section-tag">17 · Conclusion</div>
+<h2 class="slide-title">Conclusion &amp; Future Roadmap</h2>
+</div>
+<div class="slide-subtitle">Ready for Technical Discussion &amp; Q&amp;A</div>
+</div>
+<div class="slide-body body-between">
+<div class="card card-emerald card-hero-pad">
+<div class="kpi-label c-emerald">Core Takeaway</div>
+<div class="takeaway-quote">
+              The evidence points to availability, not pricing: Glossy For Her lost sales to empty shelves. Unlocking 158.9K EGP in stagnant stock to replenish Class A items is the fastest path to recovery.
+            </div>
+</div>
+<div class="grid-3">
+<div class="card">
+<div class="kpi-label c-cyan">Future Phase 1 · Taxonomy</div>
+<div class="kpi-note mt-0">Complete manual/POS tagging of the 412 <code>Uncategorized</code> SKUs and enforce mandatory barcodes at intake.</div>
+</div>
+<div class="card">
+<div class="kpi-label c-cyan">Future Phase 2 · CRM &amp; Loyalty</div>
+<div class="kpi-note mt-0">Capture customer phone numbers at checkout to unlock repeat-rate tracking and targeted restock alerts.</div>
+</div>
+<div class="card">
+<div class="kpi-label c-cyan">Future Phase 3 · Automation</div>
+<div class="kpi-note mt-0">Schedule automated SQL/Python reorder-point alerts when Class A SKUs drop below 14 days of cover.</div>
+</div>
+</div>
+<div class="source-line">
+<span>DEPI Team 5 · CAI5_DAT3_S6 · Glossy For Her Store Analytics</span>
+<span>Keys: ← / → Navigate · O Overview · S Notes · F Fullscreen</span>
+</div>
+</div>
+</section>
+</div>
+<section class="slide" data-notes="Close with thanks, credit the instructors and eYouth, and open the floor for questions." data-title="Thank You &amp; Q&amp;A">
+<div class="slide-header">
+<div>
+<div class="section-tag">18 · Thank You</div>
+<h2 class="slide-title">Questions &amp; Discussion</h2>
+</div>
+<div class="slide-subtitle">Glossy For Her · Store Analytics &amp; Business Intelligence</div>
+</div>
+<div class="slide-body">
+<div class="card card-emerald card-hero-pad card-center qa-hero">
+<div class="kpi-label c-emerald">One Line to Remember</div>
+<div class="takeaway-quote">The store did not have a pricing problem. It had an availability problem, and the data shows where it started.</div>
+</div>
+<div class="grid-3 qa-grid">
+<div class="card">
+<div class="kpi-label c-cyan">Team 5</div>
+<div class="kpi-note mt-0">Mahmoud Abdelrazik · Mahmoud Mohamed · Adham Ahmed · Mahmoud Khairy · Yousef Tamer</div>
+</div>
+<div class="card">
+<div class="kpi-label c-cyan">Instructors</div>
+<div class="kpi-note mt-0">Ammar Mostafa Kamel (technical) · Yasmin Ali (freelancing) · Omar Gaber (soft skills)</div>
+</div>
+<div class="card">
+<div class="kpi-label c-cyan">Program</div>
+<div class="kpi-note mt-0">DEPI · Ministry of Communications &amp; Information Technology · Training partner: eYouth</div>
+</div>
+</div>
+<div class="source-line">
+<span>DEPI Team 5 · CAI5_DAT3_S6 · Thank you for your time</span>
+<span>Questions welcome</span>
+</div>
+</div>
+</section>
+</main>
+<!-- Navigation Bar -->
+<nav aria-label="Presentation Controls" id="nav-bar">
+<button aria-label="Previous Slide" class="nav-btn" id="btn-prev">← Prev</button>
+<span id="slide-counter">01 / 20</span>
+<button aria-label="Next Slide" class="nav-btn" id="btn-next">Next →</button>
+<button aria-label="Slide Overview (O)" class="nav-btn" id="btn-overview">Overview</button>
+<button aria-label="Speaker Notes (S)" class="nav-btn" id="btn-notes">Notes</button>
+<button aria-label="Toggle Fullscreen (F)" class="nav-btn" id="btn-fullscreen">Fullscreen</button>
+</nav>
+<!-- Speaker Notes Drawer -->
+<aside aria-label="Speaker Notes" id="notes-drawer">
+<div class="drawer-header">
+<strong class="drawer-title">Speaker Notes</strong>
+<button class="nav-btn drawer-close-btn" id="btn-close-notes">×</button>
+</div>
+<div id="notes-body"></div>
+</aside>
+<!-- Slide Overview Modal -->
+<div aria-label="Slide Overview" aria-modal="true" class="modal-backdrop" id="overview-modal" role="dialog">
+<button class="modal-close" id="btn-close-overview">Close (Esc)</button>
+<div id="overview-grid"></div>
+</div>
+<!-- Image Lightbox Modal -->
+<div aria-label="Image Zoom" aria-modal="true" class="modal-backdrop" id="lightbox-modal" role="dialog">
+<button class="modal-close" id="btn-close-lightbox">Close (Esc)</button>
+<img alt="Zoomed Project Asset" id="lightbox-img" src=""/>
+</div>
+<script>
+    (function () {
+      const stage = document.getElementById('stage');
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      const counter = document.getElementById('slide-counter');
+      const progressFill = document.getElementById('progress-fill');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnOverview = document.getElementById('btn-overview');
+      const btnNotes = document.getElementById('btn-notes');
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const notesDrawer = document.getElementById('notes-drawer');
+      const notesBody = document.getElementById('notes-body');
+      const overviewModal = document.getElementById('overview-modal');
+      const overviewGrid = document.getElementById('overview-grid');
+      const lightboxModal = document.getElementById('lightbox-modal');
+      const lightboxImg = document.getElementById('lightbox-img');
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let current = 0;
+      let idleTimer = null;
+
+      // Tag each slide with its formatted number for CSS footer
+      slides.forEach((s, idx) => {
+        s.dataset.slideNum = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      });
+
+      function scaleStage() {
+        const isFs = Boolean(document.fullscreenElement);
+        document.body.classList.toggle('is-fullscreen', isFs);
+        const factor = isFs ? 1 : 0.96;
+        const scale = Math.min(window.innerWidth / 1600, window.innerHeight / 900) * factor;
+        stage.style.transform = `scale(${scale})`;
+      }
+
+      function renderMonthlyChart() {
+        const data = [
+          { m: 'Nov*', v: 69184, partial: true },
+          { m: 'Dec', v: 159603, partial: false },
+          { m: 'Jan', v: 113363, partial: false },
+          { m: 'Feb', v: 76208, partial: false },
+          { m: 'Mar', v: 129875, partial: false },
+          { m: 'Apr', v: 83007, partial: false },
+          { m: 'May', v: 71672, partial: false },
+          { m: 'Jun', v: 81799, partial: false },
+          { m: 'Jul', v: 61442, partial: false },
+          { m: 'Aug', v: 40288, partial: false },
+          { m: 'Sep*', v: 15546, partial: true }
+        ];
+        const g = document.getElementById('monthly-bars');
+        if (!g) return;
+        const maxV = 160000;
+        const baseY = 320;
+        const maxH = 265;
+        const barW = 44;
+        const gap = 22;
+        g.innerHTML = data.map((d, i) => {
+          const x = 66 + i * (barW + gap);
+          const h = Math.max(4, (d.v / maxV) * maxH);
+          const y = baseY - h;
+          const color = d.partial ? 'var(--accent-amber)' : (d.m === 'Aug' ? 'var(--accent-rose)' : 'var(--accent-cyan)');
+          return `
+            <rect class="chart-bar" style="--bar-delay:${i * 45}ms" x="${x}" y="${y.toFixed(1)}" width="${barW}" height="${h.toFixed(1)}" rx="5" fill="${color}" opacity="0.92"/>
+            <text x="${x + barW / 2}" y="${(y - 8).toFixed(1)}" text-anchor="middle" fill="var(--text-main)" font-size="13" font-weight="600">${Math.round(d.v / 1000)}k</text>
+            <text x="${x + barW / 2}" y="${baseY + 20}" text-anchor="middle" fill="var(--text-secondary)" font-size="13" font-weight="600">${d.m}</text>
+          `;
+        }).join('');
+      }
+
+      function renderAvailabilityLine() {
+        const data = [
+          { m: 'Nov*', p: 97.9 }, { m: 'Dec', p: 94.8 }, { m: 'Jan', p: 92.2 },
+          { m: 'Feb', p: 90.8 }, { m: 'Mar', p: 86.3 }, { m: 'Apr', p: 83.8 },
+          { m: 'May', p: 80.3 }, { m: 'Jun', p: 75.6 }, { m: 'Jul', p: 70.5 },
+          { m: 'Aug', p: 63.8 }, { m: 'Sep*', p: 62.9 }
+        ];
+        const g = document.getElementById('avail-line');
+        if (!g) return;
+        const pts = data.map((d, i) => {
+          const x = 65 + i * 57;
+          const y = 260 - ((d.p - 50) / 50) * 210;
+          return { x, y, ...d };
+        });
+        const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        g.innerHTML = `<path class="avail-path" d="${pathD}" fill="none" stroke="var(--accent-amber)" stroke-width="3.5" stroke-linecap="round"/>` +
+          pts.map((p, i) => `
+            <circle class="avail-pt" style="--pt-delay:${120 + i * 55}ms" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="var(--accent-amber)" stroke="var(--bg-canvas)" stroke-width="2"/>
+            <text class="avail-pt" style="--pt-delay:${120 + i * 55}ms" x="${p.x.toFixed(1)}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" fill="var(--text-main)" font-size="13" font-weight="600">${p.p}%</text>
+            <text x="${p.x.toFixed(1)}" y="282" text-anchor="middle" fill="var(--text-muted)" font-size="13">${p.m}</text>
+          `).join('');
+        const pathEl = g.querySelector('.avail-path');
+        if (pathEl && typeof pathEl.getTotalLength === 'function') {
+          const len = Math.ceil(pathEl.getTotalLength());
+          pathEl.style.strokeDasharray = `${len}`;
+          pathEl.style.strokeDashoffset = reducedMotion ? '0' : `${len}`;
+        }
+      }
+
+      function renderHourlyChart() {
+        const shares = [
+          [0, 9.1], [1, 2.2], [2, 1.4], [3, 0.6], [4, 0.1], [5, 0.0], [6, 0.0], [7, 0.1],
+          [10, 0.0], [11, 0.0], [12, 0.2], [13, 0.9], [14, 2.3], [15, 3.5], [16, 6.0],
+          [17, 5.0], [18, 8.0], [19, 8.8], [20, 10.9], [21, 14.4], [22, 15.6], [23, 11.0]
+        ];
+        const g = document.getElementById('hourly-bars');
+        if (!g) return;
+        const maxS = 16;
+        const baseY = 255;
+        const maxH = 205;
+        const barW = 20;
+        const gap = 7;
+        g.innerHTML = shares.map(([hr, s], i) => {
+          const x = 44 + i * (barW + gap);
+          const h = Math.max(2, (s / maxS) * maxH);
+          const y = baseY - h;
+          const isPeak = hr >= 18 && hr <= 23;
+          return `
+            <rect class="chart-bar" style="--bar-delay:${i * 22}ms" x="${x}" y="${y.toFixed(1)}" width="${barW}" height="${h.toFixed(1)}" rx="3" fill="${isPeak ? 'var(--accent-emerald)' : 'var(--accent-cyan)'}" opacity="${isPeak ? '0.95' : '0.58'}"/>
+            ${s >= 5 ? `<text x="${x + barW / 2}" y="${(y - 6).toFixed(1)}" text-anchor="middle" fill="var(--text-secondary)" font-size="13" font-weight="600">${s.toFixed(0)}%</text>` : ''}
+            <text x="${x + barW / 2}" y="${baseY + 18}" text-anchor="middle" fill="var(--text-muted)" font-size="13">${hr}</text>
+          `;
+        }).join('');
+      }
+
+      // Stagger & KPI count-up on slide activation
+      function prepareStagger(slide) {
+        const items = slide.querySelectorAll('.card, .person-card, .clean-list li, table.data-table tbody tr');
+        items.forEach((el, idx) => {
+          el.classList.add('reveal-item');
+          el.style.setProperty('--stagger', `${Math.min(idx * 55, 320)}ms`);
+        });
+      }
+
+      function animateKpis(slide) {
+        if (reducedMotion) return;
+        slide.querySelectorAll('.kpi-value').forEach(el => {
+          if (!el.dataset.origHtml) el.dataset.origHtml = el.innerHTML;
+          const origHtml = el.dataset.origHtml;
+          const firstNode = el.firstChild;
+          if (!firstNode || firstNode.nodeType !== Node.TEXT_NODE) return;
+          const rawText = firstNode.textContent.trim();
+          const match = rawText.match(/^([\d,]+(?:\.\d+)?)(%?)$/);
+          if (!match) return;
+          const numStr = match[1];
+          const suffix = match[2] || '';
+          const target = parseFloat(numStr.replace(/,/g, ''));
+          if (isNaN(target) || target === 0) return;
+          const decimals = (numStr.split('.')[1] || '').length;
+          const hasCommas = numStr.includes(',');
+          const duration = 700;
+          const start = performance.now();
+
+          function tick(now) {
+            const t = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - t, 3);
+            const val = target * eased;
+            let formatted = decimals > 0 ? val.toFixed(decimals) : String(Math.round(val));
+            if (hasCommas) {
+              const parts = formatted.split('.');
+              parts[0] = Number(parts[0]).toLocaleString('en-US');
+              formatted = parts.join('.');
+            }
+            if (t < 1 && slide.classList.contains('active')) {
+              firstNode.textContent = `${formatted}${suffix} `;
+              requestAnimationFrame(tick);
+            } else {
+              el.innerHTML = origHtml;
+            }
+          }
+          requestAnimationFrame(tick);
+        });
+      }
+
+      function retriggerSlideAnimations(slide) {
+        if (reducedMotion) return;
+        // Re-trigger CSS animations cleanly
+        const animNodes = slide.querySelectorAll('.reveal-item, .chart-bar, .waterfall-bar, .avail-path, .avail-pt');
+        animNodes.forEach(node => {
+          node.style.animation = 'none';
+          void node.offsetWidth;
+          node.style.animation = '';
+        });
+        const availPath = slide.querySelector('.avail-path');
+        if (availPath && typeof availPath.getTotalLength === 'function') {
+          const len = Math.ceil(availPath.getTotalLength());
+          availPath.style.strokeDashoffset = `${len}`;
+        }
+        animateKpis(slide);
+      }
+
+      function goTo(index) {
+        if (index < 0 || index >= total) return;
+        const dir = index >= current ? 1 : -1;
+        const prevSlide = slides[current];
+        const nextSlide = slides[index];
+
+        prevSlide.classList.remove('active', 'dir-next', 'dir-prev');
+        prevSlide.classList.add(dir > 0 ? 'dir-prev' : 'dir-next');
+
+        nextSlide.classList.remove('dir-next', 'dir-prev');
+        nextSlide.classList.add(dir > 0 ? 'dir-next' : 'dir-prev');
+        void nextSlide.offsetWidth;
+        nextSlide.classList.add('active');
+
+        current = index;
+        counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+        progressFill.style.width = `${((current + 1) / total) * 100}%`;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === total - 1;
+        notesBody.textContent = nextSlide.dataset.notes || 'No speaker notes for this slide.';
+        Array.from(overviewGrid.children).forEach((el, idx) => el.classList.toggle('current', idx === current));
+        retriggerSlideAnimations(nextSlide);
+      }
+
+      function buildOverview() {
+        overviewGrid.innerHTML = slides.map((s, i) => `
+          <button class="ov-card ${i === 0 ? 'current' : ''}" data-idx="${i}">
+            <div class="ov-num">Slide ${String(i + 1).padStart(2, '0')}</div>
+            <div class="ov-title">${s.dataset.title || 'Untitled'}</div>
+          </button>
+        `).join('');
+        overviewGrid.querySelectorAll('.ov-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            goTo(Number(btn.dataset.idx));
+            overviewModal.classList.remove('open');
+          });
+        });
+      }
+
+      function setupTabs() {
+        document.querySelectorAll('.slide').forEach(slide => {
+          const btns = slide.querySelectorAll('.tab-btn');
+          if (!btns.length) return;
+          btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+              const target = btn.dataset.tab;
+              btns.forEach(b => b.classList.toggle('active', b === btn));
+              slide.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === target));
+            });
+          });
+        });
+      }
+
+      function setupLightbox() {
+        document.querySelectorAll('.shot-frame[data-zoom]').forEach(frame => {
+          frame.addEventListener('click', () => {
+            lightboxImg.src = frame.dataset.zoom;
+            lightboxModal.classList.add('open');
+          });
+        });
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      // Auto-hide nav bar & cursor after ~3s of inactivity in fullscreen
+      function resetIdleTimer() {
+        document.body.classList.remove('fs-idle');
+        clearTimeout(idleTimer);
+        if (document.fullscreenElement) {
+          idleTimer = setTimeout(() => {
+            if (document.fullscreenElement && !overviewModal.classList.contains('open') && !lightboxModal.classList.contains('open')) {
+              document.body.classList.add('fs-idle');
+            }
+          }, 3000);
+        }
+      }
+
+      document.addEventListener('fullscreenchange', () => {
+        scaleStage();
+        resetIdleTimer();
+      });
+      window.addEventListener('mousemove', resetIdleTimer, { passive: true });
+
+      // Event Listeners
+      btnPrev.addEventListener('click', () => goTo(current - 1));
+      btnNext.addEventListener('click', () => goTo(current + 1));
+      btnOverview.addEventListener('click', () => overviewModal.classList.toggle('open'));
+      btnNotes.addEventListener('click', () => {
+        notesDrawer.classList.toggle('open');
+        btnNotes.classList.toggle('active-toggle', notesDrawer.classList.contains('open'));
+      });
+      btnFullscreen.addEventListener('click', toggleFullscreen);
+      document.getElementById('btn-close-notes').addEventListener('click', () => {
+        notesDrawer.classList.remove('open');
+        btnNotes.classList.remove('active-toggle');
+      });
+      document.getElementById('btn-close-overview').addEventListener('click', () => overviewModal.classList.remove('open'));
+      document.getElementById('btn-close-lightbox').addEventListener('click', () => lightboxModal.classList.remove('open'));
+      lightboxModal.addEventListener('click', (e) => { if (e.target === lightboxModal) lightboxModal.classList.remove('open'); });
+      overviewModal.addEventListener('click', (e) => { if (e.target === overviewModal) overviewModal.classList.remove('open'); });
+
+      window.addEventListener('keydown', (e) => {
+        resetIdleTimer();
+        if (e.key === 'Escape') {
+          overviewModal.classList.remove('open');
+          lightboxModal.classList.remove('open');
+          return;
+        }
+        if (overviewModal.classList.contains('open') || lightboxModal.classList.contains('open')) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === 'Home') {
+          goTo(0);
+        } else if (e.key === 'End') {
+          goTo(total - 1);
+        } else if (e.key === 'f' || e.key === 'F') {
+          toggleFullscreen();
+        } else if (e.key === 'o' || e.key === 'O') {
+          overviewModal.classList.toggle('open');
+        } else if (e.key === 's' || e.key === 'S') {
+          btnNotes.click();
+        } else if (e.key === 't' || e.key === 'T') {
+          document.body.classList.toggle('theme-light');
+        }
+      });
+
+      // Touch swipe
+      let touchX = null;
+      stage.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        if (touchX === null) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 50) goTo(dx < 0 ? current + 1 : current - 1);
+        touchX = null;
+      }, { passive: true });
+
+      window.addEventListener('resize', scaleStage);
+      scaleStage();
+      slides.forEach(prepareStagger);
+      renderMonthlyChart();
+      renderAvailabilityLine();
+      renderHourlyChart();
+      buildOverview();
+      setupTabs();
+      setupLightbox();
+      goTo(0);
+    })();
+</script>
+</body>
+</html>

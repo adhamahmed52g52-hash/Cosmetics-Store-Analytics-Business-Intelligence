@@ -1,4 +1,22 @@
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
 .ipynb_checkpoints/
+
+# Visual Studio / SSMS
+.vs/
+*.suo
+*.user
+*.slnx.sqlite
+
+# Tableau temp & recovery files
+~*.twbr
+
+# Office temp lock files
+~$*
+
+# OS generated files
+desktop.ini
+.DS_Store
+Thumbs.db
